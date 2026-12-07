@@ -218,3 +218,11 @@ See the [LICENSE](./LICENSE) file for details.
 - **Phone:** +264 81 169 1942
 - **WhatsApp:** +264 81 169 1942
 - **Address:** Eliaser Tuhadeleni Erf 4802, Swakopmund Industrial, 13001, Namibia
+
+---
+
+## Built by Tangison
+
+Website designed and built by [Tangison](https://tangison.com) — Tangison Studio, Windhoek, Namibia.
+
+**Website:** [tangison.com](https://tangison.com) · **Studio:** [studio.tangison.com](https://studio.tangison.com)
