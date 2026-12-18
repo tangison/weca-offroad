@@ -56,7 +56,7 @@ export default function Error({
         <p className="text-muted-foreground/80 text-xs">
           If this keeps happening,{' '}
           <a
-            href="https://wa.me/264811691942"
+            href="https://wa.me/264852691942"
             target="_blank"
             rel="noopener noreferrer"
             className="text-[#E67E22] hover:underline"

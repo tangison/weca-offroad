@@ -2814,7 +2814,7 @@ export const faqs: { question: string; answer: string }[] = [
   {
     question: 'Do I need to book an appointment?',
     answer:
-      'Walk-ins are welcome for basic enquiries, but installations and fitments must be booked in advance so we can allocate a bay and a technician. WhatsApp us on +264 81 169 1942 to book a slot.',
+      'Walk-ins are welcome for basic enquiries, but installations and fitments must be booked in advance so we can allocate a bay and a technician. WhatsApp us on +264 85 269 1942 to book a slot.',
   },
   {
     question: 'What payment methods do you accept?',
@@ -2938,7 +2938,7 @@ export const businessInfo = {
   phone: ['+264 81 169 1942', '+264 85 269 1942'],
   phoneLandline: ['+264 64 462 725', '+264 64 462 840'],
   email: 'info@wecaoffroad.com',
-  whatsapp: '+264 81 169 1942',
+  whatsapp: '+264 85 269 1942',
   hours: {
     weekdays: '08:00 - 17:00',
     saturday: '08:00 - 12:00',

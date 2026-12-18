@@ -24,7 +24,7 @@ export function CTASection({
   title,
   subtitle,
   primaryCTA = { text: 'Contact Us', href: '/contact' },
-  secondaryCTA = { text: 'WhatsApp Us', href: 'https://wa.me/264811691942' },
+  secondaryCTA = { text: 'WhatsApp Us', href: 'https://wa.me/264852691942' },
   variant = 'dark',
   className,
 }: CTASectionProps) {

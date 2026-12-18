@@ -55,7 +55,7 @@ export const siteConfig = {
     phone: ['+264 81 169 1942', '+264 85 269 1942'],
     landline: ['+264 64 462 725', '+264 64 462 840'],
     email: 'info@wecaoffroad.com',
-    whatsapp: '+264 81 169 1942',
+    whatsapp: '+264 85 269 1942',
   },
   
   // Hours
@@ -75,7 +75,7 @@ export const siteConfig = {
     facebook: 'https://www.facebook.com/100064362595359/',
     instagram: 'https://www.instagram.com/wecaoffroadcentre/',
     tiktok: 'https://www.tiktok.com/@wecaoffroadcentre',
-    whatsapp: 'https://wa.me/264811691942',
+    whatsapp: 'https://wa.me/264852691942',
   },
   
   // Maps - real Google Place ID for Weca Offroad Centre, Swakopmund.
