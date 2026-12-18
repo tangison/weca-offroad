@@ -1,8 +1,6 @@
 'use client';
 
-import { useState } from 'react';
-import { motion } from 'framer-motion';
-import Image from 'next/image';
+import { useState, useRef } from 'react';
 import Link from 'next/link';
 import { PageHero } from '@/components/ui/page-hero';
 import { Button } from '@/components/ui/button';
@@ -10,6 +8,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
+import { ProtectedEmail } from '@/components/ui/protected-email';
 import {
   Select,
   SelectContent,
@@ -52,6 +51,7 @@ const subjectOptions = [
 
 export default function ContactPage() {
   const router = useRouter();
+  const formLoadedAtRef = useRef<number>(Date.now());
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -64,9 +64,11 @@ export default function ContactPage() {
   });
   const [consent, setConsent] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [contactMethod, setContactMethod] = useState<'whatsapp' | 'email'>('whatsapp');
+  const [contactMethod, setContactMethod] = useState<'whatsapp' | 'email'>('email');
   const [status, setStatus] = useState<'idle' | 'submitting' | 'error' | 'success'>('idle');
   const [serverError, setServerError] = useState<string>('');
+  const [successMessage, setSuccessMessage] = useState<string>('');
+  const [whatsappFallbackUrl, setWhatsappFallbackUrl] = useState<string>('');
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
@@ -107,8 +109,15 @@ export default function ContactPage() {
 
     setStatus('submitting');
     setServerError('');
+    setSuccessMessage('');
+    setWhatsappFallbackUrl('');
 
     try {
+      const selectedSubjectLabel =
+        formData.subject === 'other'
+          ? 'General enquiry'
+          : subjectOptions.find((s) => s.value === formData.subject)?.label || formData.subject;
+
       const response = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -116,20 +125,23 @@ export default function ContactPage() {
           name: formData.name,
           email: formData.email,
           phone: formData.phone,
-          subject: formData.subject === 'other'
-            ? 'General enquiry'
-            : subjectOptions.find(s => s.value === formData.subject)?.label || formData.subject,
+          subject: selectedSubjectLabel,
           message: formData.message,
           vehicle: formData.vehicle,
+          contactMethod,
           consent,
-          // Honeypot field, must be empty.
+          // Anti-bot checks
           website: formData.website,
+          formLoadedAt: formLoadedAtRef.current,
         }),
       });
 
       const data = await response.json();
 
       if (!response.ok) {
+        if (data.whatsappUrl) {
+          setWhatsappFallbackUrl(data.whatsappUrl);
+        }
         if (response.status === 429) {
           setServerError(data.error || 'Too many attempts. Please wait and try again.');
         } else if (data.issues && Array.isArray(data.issues)) {
@@ -146,23 +158,21 @@ export default function ContactPage() {
         return;
       }
 
-      // Success - open WhatsApp (or mailto) in a new tab, then redirect to thank-you.
       if (contactMethod === 'whatsapp' && data.whatsappUrl) {
-        window.open(data.whatsappUrl, '_blank');
-      } else if (contactMethod === 'email') {
-        const selectedSubject = subjectOptions.find(s => s.value === formData.subject)?.label || formData.subject;
-        const emailSubject = `${selectedSubject} - Weca Offroad Inquiry`;
-        const emailBody = `Name: ${formData.name}\nEmail: ${formData.email}\nPhone: ${formData.phone || 'Not provided'}\nVehicle: ${formData.vehicle || 'Not provided'}\nSubject: ${selectedSubject}\n\nMessage:\n${formData.message}`;
-        const mailtoUrl = `mailto:${businessInfo.email}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
-        window.location.href = mailtoUrl;
+        setWhatsappFallbackUrl(data.whatsappUrl);
+        setSuccessMessage('Your enquiry is formatted and ready. Click below to open WhatsApp and hit send.');
+        setStatus('success');
+        return;
       }
 
+      setSuccessMessage(
+        data.message || 'Your message has been sent. Redirecting to the confirmation page...',
+      );
       setStatus('success');
-      // Short delay so the user sees the success state before redirect.
       setTimeout(() => {
         router.push('/thank-you');
-      }, 600);
-    } catch (err) {
+      }, 700);
+    } catch {
       setServerError('Network error. Please try WhatsApp directly.');
       setStatus('error');
     }
@@ -200,7 +210,7 @@ export default function ContactPage() {
                     Send Us a Message
                   </h2>
                   <p className="text-muted-foreground text-sm mb-6">
-                    Fill out the form below and choose your preferred contact method.
+                    Fill out the form below to email our team directly or send via WhatsApp.
                   </p>
 
                   <form onSubmit={handleSubmit} className="space-y-5" noValidate>
@@ -220,15 +230,56 @@ export default function ContactPage() {
 
                     {/* Server status banner */}
                     {status === 'error' && serverError && (
-                      <div role="alert" className="flex items-start gap-3 p-4 border border-[#E67E22]/40 bg-[#E67E22]/10 text-[#F5F5F5]">
-                        <AlertCircle className="w-5 h-5 text-[#E67E22] flex-shrink-0 mt-0.5" aria-hidden="true" />
-                        <p className="text-sm">{serverError}</p>
+                      <div role="alert" className="space-y-3 p-4 border border-[#E67E22]/40 bg-[#E67E22]/10 text-[#F5F5F5]">
+                        <div className="flex items-start gap-3">
+                          <AlertCircle className="w-5 h-5 text-[#E67E22] flex-shrink-0 mt-0.5" aria-hidden="true" />
+                          <p className="text-sm">{serverError}</p>
+                        </div>
+                        {whatsappFallbackUrl && (
+                          <a
+                            href={whatsappFallbackUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 text-xs font-accent uppercase tracking-wider text-[#E67E22] hover:underline"
+                          >
+                            <MessageCircle className="w-4 h-4" />
+                            Send this enquiry on WhatsApp instead
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        )}
                       </div>
                     )}
                     {status === 'success' && (
-                      <div role="status" className="flex items-start gap-3 p-4 border border-[#25D366]/40 bg-[#25D366]/10 text-[#F5F5F5]">
-                        <CheckCircle2 className="w-5 h-5 text-[#25D366] flex-shrink-0 mt-0.5" aria-hidden="true" />
-                        <p className="text-sm">Opening WhatsApp now. Redirecting to the confirmation page...</p>
+                      <div role="status" className="space-y-3 p-4 border border-[#25D366]/40 bg-[#25D366]/10 text-[#F5F5F5]">
+                        <div className="flex items-start gap-3">
+                          <CheckCircle2 className="w-5 h-5 text-[#25D366] flex-shrink-0 mt-0.5" aria-hidden="true" />
+                          <p className="text-sm">{successMessage}</p>
+                        </div>
+                        {whatsappFallbackUrl && (
+                          <div className="flex flex-wrap gap-3">
+                            <Button
+                              asChild
+                              className="bg-[#25D366] hover:bg-[#1ebe57] text-[#0D0D0D] font-accent font-semibold uppercase tracking-wider"
+                            >
+                              <a
+                                href={whatsappFallbackUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                <MessageCircle className="w-4 h-4 mr-2" />
+                                Open WhatsApp Chat
+                              </a>
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              onClick={() => router.push('/thank-you')}
+                              className="border-[#2A2A2A] text-[#F5F5F5] hover:border-[#E67E22] font-accent uppercase tracking-wider"
+                            >
+                              Done
+                            </Button>
+                          </div>
+                        )}
                       </div>
                     )}
 
@@ -360,18 +411,6 @@ export default function ContactPage() {
                       <div className="grid grid-cols-2 gap-3">
                         <button
                           type="button"
-                          onClick={() => setContactMethod('whatsapp')}
-                          className={`flex items-center justify-center gap-2 p-4 border transition-colors ${
-                            contactMethod === 'whatsapp'
-                              ? 'bg-[#E67E22] border-[#E67E22] text-[#0D0D0D]'
-                              : 'border-[#2A2A2A] text-muted-foreground hover:border-[#E67E22] hover:text-[#F5F5F5]'
-                          }`}
-                        >
-                          <MessageCircle className="w-5 h-5" />
-                          <span className="font-accent font-semibold uppercase tracking-wider text-sm">WhatsApp</span>
-                        </button>
-                        <button
-                          type="button"
                           onClick={() => setContactMethod('email')}
                           className={`flex items-center justify-center gap-2 p-4 border transition-colors ${
                             contactMethod === 'email'
@@ -381,6 +420,18 @@ export default function ContactPage() {
                         >
                           <Mail className="w-5 h-5" />
                           <span className="font-accent font-semibold uppercase tracking-wider text-sm">Email</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setContactMethod('whatsapp')}
+                          className={`flex items-center justify-center gap-2 p-4 border transition-colors ${
+                            contactMethod === 'whatsapp'
+                              ? 'bg-[#E67E22] border-[#E67E22] text-[#0D0D0D]'
+                              : 'border-[#2A2A2A] text-muted-foreground hover:border-[#E67E22] hover:text-[#F5F5F5]'
+                          }`}
+                        >
+                          <MessageCircle className="w-5 h-5" />
+                          <span className="font-accent font-semibold uppercase tracking-wider text-sm">WhatsApp</span>
                         </button>
                       </div>
                     </div>
@@ -412,7 +463,7 @@ export default function ContactPage() {
 
                     <Button
                       type="submit"
-                      disabled={status === 'submitting' || status === 'success'}
+                      disabled={status === 'submitting' || (status === 'success' && contactMethod === 'email')}
                       className="w-full bg-[#E67E22] hover:bg-[#F39C12] text-[#0D0D0D] font-accent font-semibold uppercase tracking-wider h-12 disabled:opacity-60 disabled:cursor-not-allowed"
                       size="lg"
                     >
@@ -421,7 +472,7 @@ export default function ContactPage() {
                           <Loader2 className="w-4 h-4 mr-2 animate-spin" aria-hidden="true" />
                           Sending...
                         </>
-                      ) : status === 'success' ? (
+                      ) : status === 'success' && contactMethod === 'email' ? (
                         <>
                           <CheckCircle2 className="w-4 h-4 mr-2" aria-hidden="true" />
                           Sent - Redirecting...
@@ -429,12 +480,12 @@ export default function ContactPage() {
                       ) : contactMethod === 'whatsapp' ? (
                         <>
                           <MessageCircle className="w-4 h-4 mr-2" aria-hidden="true" />
-                          Send via WhatsApp
+                          Prepare WhatsApp Message
                         </>
                       ) : (
                         <>
                           <Send className="w-4 h-4 mr-2" aria-hidden="true" />
-                          Send via Email
+                          Send Email
                         </>
                       )}
                     </Button>
@@ -478,10 +529,10 @@ export default function ContactPage() {
                       variant="outline"
                       className="w-full border-[#0D0D0D] text-[#0D0D0D] hover:bg-[#0D0D0D] hover:text-[#F5F5F5] font-accent font-semibold uppercase tracking-wider h-11"
                     >
-                      <a href={`mailto:${businessInfo.email}`}>
+                      <ProtectedEmail>
                         <Mail className="w-4 h-4 mr-2" />
                         Email Us
-                      </a>
+                      </ProtectedEmail>
                     </Button>
                   </div>
                 </CardContent>
@@ -520,12 +571,7 @@ export default function ContactPage() {
                       <Mail className="w-4 h-4 text-[#E67E22]" />
                       <div>
                         <p className="text-[#F5F5F5] text-sm font-medium">Email</p>
-                        <a
-                          href={`mailto:${businessInfo.email}`}
-                          className="text-muted-foreground hover:text-[#E67E22] transition-colors text-sm"
-                        >
-                          {businessInfo.email}
-                        </a>
+                        <ProtectedEmail className="text-muted-foreground hover:text-[#E67E22] transition-colors text-sm" />
                       </div>
                     </div>
                     <div className="flex items-start gap-3">

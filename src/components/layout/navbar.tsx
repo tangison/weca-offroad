@@ -9,6 +9,7 @@ import { Menu, X, ChevronDown, ArrowRight, Phone, MessageCircle, Mail, Search } 
 import { businessInfo, shopCategories } from '@/lib/data';
 import { SearchDialog } from '@/components/ui/search-dialog';
 import { ConstructionBanner } from '@/components/layout/construction-banner';
+import { ProtectedEmail } from '@/components/ui/protected-email';
 import { siteConfig } from '@/lib/config';
 
 // TikTok Icon
@@ -580,13 +581,10 @@ export function Navbar() {
                     <MessageCircle className="w-4 h-4" />
                     <span className="text-[10px] font-accent uppercase">WhatsApp</span>
                   </a>
-                  <a
-                    href={`mailto:${businessInfo.email}`}
-                    className="flex flex-col items-center gap-1 py-3 bg-[#1A1A1A] text-muted-foreground hover:text-[#E67E22] transition-colors"
-                  >
+                  <ProtectedEmail className="flex flex-col items-center gap-1 py-3 bg-[#1A1A1A] text-muted-foreground hover:text-[#E67E22] transition-colors">
                     <Mail className="w-4 h-4" />
                     <span className="text-[10px] font-accent uppercase">Email</span>
-                  </a>
+                  </ProtectedEmail>
                 </div>
 
                 {/* Social */}

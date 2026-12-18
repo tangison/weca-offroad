@@ -6,12 +6,6 @@ const securityHeaders = [
     key: "Strict-Transport-Security",
     value: "max-age=63072000; includeSubDomains; preload",
   },
-  // Prevent clickjacking. We allow same-origin so our own pages can be
-  // iframed (e.g. a future /embed route), but nobody else can frame us.
-  {
-    key: "X-Frame-Options",
-    value: "SAMEORIGIN",
-  },
   // Stop browsers from MIME-sniffing content types.
   {
     key: "X-Content-Type-Options",
@@ -50,7 +44,7 @@ const securityHeaders = [
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self' https://wa.me",
-      "frame-ancestors 'self'",
+      "frame-ancestors 'self' https://aistudio.google.com https://*.google.com https://*.googleusercontent.com",
       "upgrade-insecure-requests",
     ].join("; "),
   },

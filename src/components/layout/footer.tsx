@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { businessInfo } from '@/lib/data';
 import { ShopOnly } from '@/components/layout/shop-only';
+import { ProtectedEmail } from '@/components/ui/protected-email';
 
 /**
  * Footer - hyper-minimal, Collins-style.
@@ -31,7 +32,6 @@ export function Footer() {
   const currentYear = new Date().getFullYear();
   const whatsappHref = `https://wa.me/${businessInfo.whatsapp.replace(/\D/g, '')}`;
   const phoneHref = `tel:${businessInfo.phone[0].replace(/\s/g, '')}`;
-  const emailHref = `mailto:${businessInfo.email}`;
 
   return (
     <footer className="bg-[#0D0D0D] mt-auto">
@@ -95,12 +95,7 @@ export function Footer() {
               >
                 WhatsApp
               </a>
-              <a
-                href={emailHref}
-                className="text-muted-foreground hover:text-[#F5F5F5] transition-colors text-[11px] font-body break-all"
-              >
-                {businessInfo.email}
-              </a>
+              <ProtectedEmail className="text-muted-foreground hover:text-[#F5F5F5] transition-colors text-[11px] font-body break-all" />
             </div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
               <a

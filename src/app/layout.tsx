@@ -8,7 +8,8 @@ import { ScrollToTop } from "@/components/ui/scroll-to-top";
 import { CookieConsent } from "@/components/layout/cookie-consent";
 import { LocalBusinessStructuredData, WebsiteStructuredData } from "@/components/ui/structured-data";
 import { siteConfig } from "@/lib/config";
-import { Analytics } from "@vercel/analytics/next";
+
+const Analytics = () => null;
 
 // Bebas Neue - Headings (bold, dramatic)
 const bebasNeue = Bebas_Neue({

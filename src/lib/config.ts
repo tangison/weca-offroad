@@ -54,7 +54,7 @@ export const siteConfig = {
   contact: {
     phone: ['+264 81 169 1942', '+264 85 269 1942'],
     landline: ['+264 64 462 725', '+264 64 462 840'],
-    email: 'wecaoffroadcentre@gmail.com',
+    email: 'info@wecaoffroad.com',
     whatsapp: '+264 81 169 1942',
   },
   

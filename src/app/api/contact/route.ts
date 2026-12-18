@@ -1,51 +1,74 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { siteConfig } from "@/lib/config";
+import { isSmtpConfigured, sendContactEmail } from "@/lib/mailer";
 
 /**
  * POST /api/contact
  *
- * Accepts contact form submissions and forwards them via WhatsApp
- * (the business's primary contact channel) by returning a wa.me link.
+ * Accepts contact form submissions and delivers them via:
+ *   1. SMTP email (via Nodemailer, branded and routed to info@wecaoffroad.com)
+ *   2. WhatsApp redirect link (returns a pre-filled wa.me URL)
  *
- * We do NOT send email server-side because:
- *   1. No SMTP credentials are configured in this deployment
- *   2. The business prefers WhatsApp for new enquiries
- *
- * The client uses the returned WhatsApp URL to redirect the user,
- * so the enquiry lands in the business's WhatsApp inbox immediately
- * with the message pre-filled.
- *
- * Spam protection:
- *   - Honeypot field `website` must be empty (bots fill hidden fields).
- *   - In-memory rate limit: 5 requests per IP per minute.
- *     Vercel serverless instances reset on cold start, so this is best-effort.
- *     For higher traffic, swap for @upstash/ratelimit + KV.
+ * Inbox & spam protection:
+ *   - Honeypot field `website` must be empty.
+ *   - Bot timing guard (`formLoadedAt` must be >= 1.2s before submission when provided).
+ *   - Link-spam guard (blocks messages stuffed with excessive URLs).
+ *   - Per-IP rate limit: 5 requests per minute.
  *   - Zod schema validation on every field.
- *
- * If the client requests email later, add an email transport here
- * (Resend, Postmark, or Vercel's email integration) without changing
- * the public API.
  */
 
-const ContactSchema = z.object({
-  name: z.string().min(2).max(100),
-  email: z.string().email().max(200).optional().or(z.literal("")),
-  phone: z.string().max(50).optional().or(z.literal("")),
-  subject: z.string().min(2).max(200),
-  message: z.string().min(10).max(5000),
-  vehicle: z.string().max(200).optional().or(z.literal("")),
-  service: z.string().max(200).optional().or(z.literal("")),
-  consent: z.boolean().refine((v) => v === true, {
-    message: "You must agree to be contacted.",
-  }),
-  // Honeypot - must be empty for legitimate submissions.
-  website: z.string().max(0).optional().or(z.literal("")),
-});
+const MIN_HUMAN_SUBMIT_MS = 1200;
+const MAX_URLS_IN_MESSAGE = 3;
 
-// --- In-memory rate limiter (best-effort, per-instance) ---
-// Vercel serverless resets this on cold start. For higher traffic, swap
-// for @upstash/ratelimit + KV. 5 requests per IP per minute.
+const ContactSchema = z
+  .object({
+    name: z.string().min(2).max(100),
+    email: z.string().email().max(200).optional().or(z.literal("")),
+    phone: z.string().max(50).optional().or(z.literal("")),
+    subject: z.string().min(2).max(200),
+    message: z.string().min(10).max(5000),
+    vehicle: z.string().max(200).optional().or(z.literal("")),
+    service: z.string().max(200).optional().or(z.literal("")),
+    contactMethod: z.enum(["whatsapp", "email"]).optional().default("whatsapp"),
+    consent: z.boolean().refine((v) => v === true, {
+      message: "You must agree to be contacted.",
+    }),
+    // Honeypot - must be empty for legitimate submissions.
+    website: z.string().max(0).optional().or(z.literal("")),
+    // Optional client form-mount timestamp to detect instant bot submissions.
+    formLoadedAt: z.number().int().positive().optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.contactMethod === "email" && (!data.email || !data.email.trim())) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["email"],
+        message: "Email is required for email contact",
+      });
+    }
+
+    if (data.formLoadedAt !== undefined) {
+      const elapsed = Date.now() - data.formLoadedAt;
+      if (elapsed >= 0 && elapsed < MIN_HUMAN_SUBMIT_MS) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["message"],
+          message: "Please take a moment before submitting.",
+        });
+      }
+    }
+
+    const urlMatches = data.message.match(/https?:\/\/|www\./gi);
+    if (urlMatches && urlMatches.length > MAX_URLS_IN_MESSAGE) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["message"],
+        message: "Too many links in message.",
+      });
+    }
+  });
+
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX = 5;
 
@@ -71,10 +94,36 @@ function rateLimit(ip: string): { ok: boolean; retryAfter: number } {
 
 function getClientIp(request: Request): string {
   const headers = request.headers;
-  // Vercel sets x-vercel-forwarded-for and x-forwarded-for.
   const xff = headers.get("x-vercel-forwarded-for") || headers.get("x-forwarded-for");
   if (xff) return xff.split(",")[0].trim();
   return headers.get("x-real-ip") || "unknown";
+}
+
+function buildWhatsAppUrl(data: {
+  name: string;
+  email?: string;
+  phone?: string;
+  vehicle?: string;
+  service?: string;
+  subject: string;
+  message: string;
+}): string {
+  const lines = [
+    `*New enquiry from ${siteConfig.name} website*`,
+    "",
+    `*Name:* ${data.name}`,
+  ];
+  if (data.email) lines.push(`*Email:* ${data.email}`);
+  if (data.phone) lines.push(`*Phone:* ${data.phone}`);
+  if (data.vehicle) lines.push(`*Vehicle:* ${data.vehicle}`);
+  if (data.service) lines.push(`*Service:* ${data.service}`);
+  lines.push(`*Subject:* ${data.subject}`);
+  lines.push("");
+  lines.push(data.message);
+
+  const encoded = encodeURIComponent(lines.join("\n"));
+  const whatsappDigits = siteConfig.contact.whatsapp.replace(/[^\d]/g, "");
+  return `https://wa.me/${whatsappDigits}?text=${encoded}`;
 }
 
 export async function POST(request: Request) {
@@ -122,33 +171,94 @@ export async function POST(request: Request) {
     );
   }
 
-  const { name, email, phone, subject, message, vehicle, service } = parsed.data;
+  const data = parsed.data;
+  const whatsappUrl = buildWhatsAppUrl(data);
 
-  // Build a WhatsApp message that the business owner can read at a glance
-  const lines = [
-    `*New enquiry from ${siteConfig.name} website*`,
-    "",
-    `*Name:* ${name}`,
-  ];
-  if (email) lines.push(`*Email:* ${email}`);
-  if (phone) lines.push(`*Phone:* ${phone}`);
-  if (vehicle) lines.push(`*Vehicle:* ${vehicle}`);
-  if (service) lines.push(`*Service:* ${service}`);
-  lines.push(`*Subject:* ${subject}`);
-  lines.push("");
-  lines.push(message);
+  if (data.contactMethod === "email") {
+    if (!isSmtpConfigured()) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            "Email delivery is not configured yet (SMTP_USER / SMTP_PASS missing). Please use WhatsApp or call us directly.",
+          whatsappUrl,
+        },
+        { status: 503, headers: { "Cache-Control": "no-store" } },
+      );
+    }
 
-  const text = lines.join("\n");
-  const encoded = encodeURIComponent(text);
+    try {
+      const result = await sendContactEmail({
+        name: data.name,
+        email: data.email || undefined,
+        phone: data.phone || undefined,
+        vehicle: data.vehicle || undefined,
+        service: data.service || undefined,
+        subject: data.subject,
+        message: data.message,
+        contactMethod: "email",
+      });
 
-  // Strip the leading + and any spaces from the WhatsApp number
-  const whatsappDigits = siteConfig.contact.whatsapp.replace(/[^\d]/g, "");
-  const whatsappUrl = `https://wa.me/${whatsappDigits}?text=${encoded}`;
+      return NextResponse.json(
+        {
+          ok: true,
+          method: "email",
+          emailSent: result.sent,
+          autoReplySent: result.autoReplySent,
+          message: "Your enquiry has been sent to our info desk.",
+        },
+        {
+          headers: {
+            "Cache-Control": "no-store",
+          },
+        },
+      );
+    } catch (err) {
+      console.error(
+        "[SMTP] Failed to send contact email:",
+        err instanceof Error ? err.message : "Unknown error",
+      );
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            "Failed to send email via SMTP. Please try again or reach us directly on WhatsApp.",
+          whatsappUrl,
+        },
+        { status: 502, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+  }
+
+  // WhatsApp submission (optionally notify info@ via SMTP if enabled)
+  let emailSent = false;
+  if (process.env.SMTP_NOTIFY_ON_WHATSAPP === "true" && isSmtpConfigured()) {
+    try {
+      await sendContactEmail({
+        name: data.name,
+        email: data.email || undefined,
+        phone: data.phone || undefined,
+        vehicle: data.vehicle || undefined,
+        service: data.service || undefined,
+        subject: data.subject,
+        message: data.message,
+        contactMethod: "whatsapp",
+      });
+      emailSent = true;
+    } catch (err) {
+      console.warn(
+        "[SMTP] Optional WhatsApp copy failed:",
+        err instanceof Error ? err.message : "Unknown error",
+      );
+    }
+  }
 
   return NextResponse.json(
     {
       ok: true,
+      method: "whatsapp",
       whatsappUrl,
+      emailSent,
       message: "Click the link to send your enquiry via WhatsApp.",
     },
     {
@@ -164,14 +274,16 @@ export async function GET() {
     {
       endpoint: "/api/contact",
       method: "POST",
+      smtpConfigured: isSmtpConfigured(),
       schema: {
         name: "string (required, 2-100 chars)",
-        email: "string (optional, valid email)",
+        email: "string (required for email contactMethod, optional otherwise)",
         phone: "string (optional)",
         subject: "string (required, 2-200 chars)",
         message: "string (required, 10-5000 chars)",
         vehicle: "string (optional)",
         service: "string (optional)",
+        contactMethod: "enum: whatsapp | email (optional, default: whatsapp)",
         consent: "boolean (required, must be true)",
         website: "string (honeypot, must be empty)",
       },
@@ -179,7 +291,7 @@ export async function GET() {
     },
     {
       headers: {
-        "Cache-Control": "public, s-maxage=3600",
+        "Cache-Control": "no-store",
       },
     },
   );

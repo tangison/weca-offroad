@@ -1,5 +1,7 @@
 'use client';
 
+import { ProtectedEmail } from '@/components/ui/protected-email';
+
 export default function GlobalError({
   error,
   reset,
@@ -38,12 +40,7 @@ export default function GlobalError({
             {/* Help text */}
             <p className="mt-8 text-muted-foreground/80 text-xs">
               Contact us:{' '}
-              <a
-                href="mailto:wecaoffroadcentre@gmail.com"
-                className="text-[#E67E22] hover:underline"
-              >
-                wecaoffroadcentre@gmail.com
-              </a>
+              <ProtectedEmail className="text-[#E67E22] hover:underline" />
             </p>
           </div>
         </div>
