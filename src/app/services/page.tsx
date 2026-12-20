@@ -94,7 +94,9 @@ export default function ServicesPage() {
                       </p>
                       <div className="flex items-center justify-between">
                         <p className="text-[#E67E22] font-accent font-semibold text-xs">
-                          From {service.startingPrice}
+                          {!service.startingPrice || service.startingPrice === 'On Request'
+                            ? 'On Request'
+                            : `From ${service.startingPrice}`}
                         </p>
                         <p className="text-muted-foreground text-xs">{service.duration}</p>
                       </div>

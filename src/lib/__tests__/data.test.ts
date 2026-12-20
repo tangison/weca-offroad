@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { products, services, galleryItems, testimonials, brands, heroSlides, shopCategories, productCategories } from "@/lib/data";
+import { services, galleryItems, brands, heroSlides } from "@/lib/data";
+import { SHOP_CATEGORIES } from "@/lib/shop-catalog";
 import { siteConfig } from "@/lib/config";
 
 /**
@@ -8,45 +9,6 @@ import { siteConfig } from "@/lib/config";
  * Verify that the static data files are well-formed and consistent.
  * These tests catch common content-entry mistakes before deployment.
  */
-
-describe("products", () => {
-  it("has at least one product", () => {
-    expect(products.length).toBeGreaterThan(0);
-  });
-
-  it("has at least 200 products (full catalog)", () => {
-    expect(products.length).toBeGreaterThanOrEqual(200);
-  });
-
-  it("each product has required fields", () => {
-    for (const p of products) {
-      expect(p.id).toBeTruthy();
-      expect(p.name).toBeTruthy();
-      expect(p.brand).toBeTruthy();
-      expect(p.category).toBeTruthy();
-      expect(p.price).toBeTruthy();
-      expect(p.description).toBeTruthy();
-      expect(Array.isArray(p.features)).toBe(true);
-      expect(p.features.length).toBeGreaterThan(0);
-      expect(p.image).toMatch(/^\/images\//);
-      expect(p.image).toMatch(/\.webp$/);
-      expect(typeof p.inStock).toBe("boolean");
-    }
-  });
-
-  it("product ids are unique", () => {
-    const ids = products.map((p) => p.id);
-    const unique = new Set(ids);
-    expect(unique.size).toBe(ids.length);
-  });
-
-  it("all product categories exist in productCategories", () => {
-    const validCategoryIds = new Set(productCategories.map((c) => c.id));
-    for (const p of products) {
-      expect(validCategoryIds.has(p.category)).toBe(true);
-    }
-  });
-});
 
 describe("services", () => {
   it("has at least one service", () => {
@@ -80,12 +42,6 @@ describe("gallery", () => {
   });
 });
 
-describe("testimonials", () => {
-  it("has at least one testimonial", () => {
-    expect(testimonials.length).toBeGreaterThan(0);
-  });
-});
-
 describe("brands", () => {
   it("has at least one brand", () => {
     expect(brands.length).toBeGreaterThan(0);
@@ -115,12 +71,9 @@ describe("heroSlides", () => {
 });
 
 describe("categories", () => {
-  it("shopCategories has at least one entry", () => {
-    expect(shopCategories.length).toBeGreaterThan(0);
-  });
-
-  it("productCategories has at least one entry", () => {
-    expect(productCategories.length).toBeGreaterThan(0);
+  it("SHOP_CATEGORIES has 'all' and flagship categories", () => {
+    expect(SHOP_CATEGORIES.length).toBeGreaterThan(1);
+    expect(SHOP_CATEGORIES[0]?.id).toBe("all");
   });
 });
 

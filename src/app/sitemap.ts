@@ -1,5 +1,6 @@
 import { MetadataRoute } from 'next';
 import { siteConfig } from '@/lib/config';
+import { SHOP_CATEGORIES } from '@/lib/shop-catalog';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = siteConfig.domain;
@@ -81,10 +82,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ];
 
   // Shop category pages
-  const categoryPages = siteConfig.categories
+  const categoryPages = SHOP_CATEGORIES
     .filter((cat) => cat.id !== 'all')
     .map((category) => ({
-      url: `${baseUrl}/shop?category=${category.slug}`,
+      url: `${baseUrl}/shop?category=${category.id}`,
       lastModified: new Date(),
       changeFrequency: 'weekly' as const,
       priority: 0.7,

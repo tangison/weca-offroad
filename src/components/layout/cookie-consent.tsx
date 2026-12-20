@@ -85,53 +85,47 @@ export function CookieConsent() {
       role="dialog"
       aria-labelledby="cookie-consent-title"
       aria-describedby="cookie-consent-desc"
-      className="fixed inset-x-0 bottom-0 z-[60] p-4 md:p-6 animate-in slide-in-from-bottom duration-300"
+      className="fixed inset-x-0 bottom-0 z-[60] border-t border-[#2A2A2A] bg-[#0D0D0D]/95 backdrop-blur-sm animate-in slide-in-from-bottom duration-300"
     >
-      <div className="mx-auto max-w-4xl bg-[#1A1A1A] border border-[#2A2A2A] shadow-2xl">
-        <div className="flex flex-col md:flex-row items-start md:items-center gap-4 p-5 md:p-6">
-          <div className="flex-shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-full bg-[#E67E22]/10 border border-[#E67E22]/30">
-            <Cookie className="w-5 h-5 text-[#E67E22]" aria-hidden="true" />
-          </div>
-
-          <div className="flex-1 min-w-0">
-            <h2 id="cookie-consent-title" className="font-heading text-base text-[#F5F5F5] mb-1">
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-2.5 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between lg:px-10">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <Cookie className="h-4 w-4 shrink-0 text-[#E67E22]" aria-hidden="true" />
+          <div className="min-w-0">
+            <span id="cookie-consent-title" className="sr-only">
               Cookies on this site
-            </h2>
-            <p id="cookie-consent-desc" className="text-muted-foreground text-sm leading-relaxed">
-              We use first-party cookies for site preferences and third-party embed cookies
-              (Google Maps, Google Reviews, Facebook) only when you interact with those
-              widgets. We do not run advertising trackers. Read our{' '}
+            </span>
+            <p id="cookie-consent-desc" className="text-[11px] leading-snug text-[#D4D4D4] sm:text-xs">
+              First-party cookies only, plus third-party embeds when interacted with. No ad trackers.{' '}
               <Link href="/legal/cookies" className="text-[#E67E22] hover:underline">
                 Cookie Policy
-              </Link>{' '}
-              for details.
+              </Link>
             </p>
           </div>
+        </div>
 
-          <div className="flex flex-shrink-0 gap-2 w-full md:w-auto">
-            <Button
-              onClick={() => handleChoice('declined')}
-              variant="outline"
-              className="flex-1 md:flex-none border-[#2A2A2A] text-[#F5F5F5] hover:bg-[#0D0D0D] hover:border-[#E67E22] font-accent font-semibold uppercase tracking-wider text-xs h-10"
-            >
-              Decline
-            </Button>
-            <Button
-              onClick={() => handleChoice('accepted')}
-              className="flex-1 md:flex-none bg-[#E67E22] hover:bg-[#F39C12] text-[#0D0D0D] font-accent font-semibold uppercase tracking-wider text-xs h-10"
-            >
-              Accept
-            </Button>
-            <Button
-              onClick={() => handleChoice('declined')}
-              variant="ghost"
-              size="icon"
-              className="text-muted-foreground hover:text-[#F5F5F5] hover:bg-transparent md:hidden"
-              aria-label="Close cookie banner"
-            >
-              <X className="w-4 h-4" />
-            </Button>
-          </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <Button
+            onClick={() => handleChoice('declined')}
+            variant="outline"
+            className="h-8 border-[#3A3A3A] bg-transparent px-3.5 text-[10px] font-accent font-semibold uppercase tracking-wider text-[#F5F5F5] hover:border-[#E67E22] hover:bg-[#1A1A1A]"
+          >
+            Decline
+          </Button>
+          <Button
+            onClick={() => handleChoice('accepted')}
+            className="h-8 bg-[#E67E22] px-3.5 text-[10px] font-accent font-semibold uppercase tracking-wider text-[#0D0D0D] hover:bg-[#F39C12]"
+          >
+            Accept
+          </Button>
+          <Button
+            onClick={() => handleChoice('declined')}
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8 text-[#A0A0A0] hover:bg-transparent hover:text-[#F5F5F5]"
+            aria-label="Close cookie banner"
+          >
+            <X className="h-3.5 w-3.5" />
+          </Button>
         </div>
       </div>
     </div>

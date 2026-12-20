@@ -40,7 +40,7 @@ export default function TermsPage() {
             We built this website to give you accurate, current information about the brands we carry, the services we offer, and the work we have done. We aim to keep it correct, but we make no warranty that every price, specification, lead time, or brand listing is up to date at the moment you read it. Stock shifts quickly and supplier pricing changes without notice. Confirm anything that matters with us before you travel or pay.
           </p>
           <p className="text-muted-foreground leading-relaxed">
-            The site is currently private. Search engines are asked not to index it. Content and pricing are not final and may change at any time without notice.
+            Our online product catalog is currently being populated. Product listings and pricing on the shop page are not final and may change without notice until confirmed on a written quote.
           </p>
         </section>
 

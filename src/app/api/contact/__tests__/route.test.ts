@@ -84,7 +84,7 @@ describe("POST /api/contact", () => {
       body: JSON.stringify({
         name: "Werner Schaap",
         email: "customer@example.com",
-        phone: "+264 81 169 1942",
+        phone: "+264 85 269 1942",
         subject: "Rooftop tent installation",
         message: "I would like to enquire about installing a Tentco rooftop tent on my Land Cruiser 79.",
         vehicle: "Land Cruiser 79",
@@ -214,6 +214,7 @@ describe("POST /api/contact", () => {
       expect.objectContaining({
         from: '"Weca Offroad Centre" <info@wecaoffroad.com>',
         to: "info@wecaoffroad.com",
+        replyTo: { name: "Test Customer", address: "customer@example.com" },
       }),
     );
   });

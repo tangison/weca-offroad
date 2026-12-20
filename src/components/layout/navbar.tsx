@@ -5,12 +5,11 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, ChevronDown, ArrowRight, Phone, MessageCircle, Mail, Search } from 'lucide-react';
-import { businessInfo, shopCategories } from '@/lib/data';
+import { Menu, X, ChevronDown, Phone, MessageCircle, Mail, Search } from 'lucide-react';
+import { businessInfo } from '@/lib/data';
+import { SHOP_CATEGORIES } from '@/lib/shop-catalog';
 import { SearchDialog } from '@/components/ui/search-dialog';
-import { ConstructionBanner } from '@/components/layout/construction-banner';
 import { ProtectedEmail } from '@/components/ui/protected-email';
-import { siteConfig } from '@/lib/config';
 
 // TikTok Icon
 function TikTokIcon({ className }: { className?: string }) {
@@ -38,15 +37,12 @@ const moreLinks = [
 export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isShopDropdownOpen, setIsShopDropdownOpen] = useState(false);
   const [isMoreDropdownOpen, setIsMoreDropdownOpen] = useState(false);
   const [isMobileShopOpen, setIsMobileShopOpen] = useState(false);
   const [isMobileMoreOpen, setIsMobileMoreOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const pathname = usePathname();
-  const dropdownRef = useRef<HTMLDivElement>(null);
   const moreDropdownRef = useRef<HTMLDivElement>(null);
-  const shopHoverTimeout = useRef<NodeJS.Timeout | null>(null);
   const moreHoverTimeout = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
@@ -60,9 +56,6 @@ export function Navbar() {
   // Close dropdowns when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setIsShopDropdownOpen(false);
-      }
       if (moreDropdownRef.current && !moreDropdownRef.current.contains(event.target as Node)) {
         setIsMoreDropdownOpen(false);
       }
@@ -94,7 +87,6 @@ export function Navbar() {
   useEffect(() => {
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setIsShopDropdownOpen(false);
         setIsMoreDropdownOpen(false);
         setIsMobileMenuOpen(false);
         setIsSearchOpen(false);
@@ -116,20 +108,6 @@ export function Navbar() {
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  // Shop hover handlers with delay
-  const handleShopMouseEnter = () => {
-    if (shopHoverTimeout.current) {
-      clearTimeout(shopHoverTimeout.current);
-    }
-    setIsShopDropdownOpen(true);
-  };
-
-  const handleShopMouseLeave = () => {
-    shopHoverTimeout.current = setTimeout(() => {
-      setIsShopDropdownOpen(false);
-    }, 150);
-  };
-
   // More hover handlers with delay
   const handleMoreMouseEnter = () => {
     if (moreHoverTimeout.current) {
@@ -146,33 +124,12 @@ export function Navbar() {
 
   const isActive = (href: string) => pathname === href;
 
-  // Desktop dropdown vertical offset. The dropdowns are position:fixed
-  // relative to the viewport, so their `top` must account for the full
-  // header height (banner + nav row). The construction banner adds ~30px
-  // and renders on /shop routes only (client instruction 2026-09-12);
-  // the offset is computed per route from the pathname so dropdowns sit
-  // correctly with the banner on shop pages and without it everywhere
-  // else. Flipping the underConstruction flag off removes both the
-  // banner and the extra offset in one edit.
-  const bannerVisible =
-    siteConfig.features.underConstruction && Boolean(pathname?.startsWith('/shop'));
-  const dropdownTop = bannerVisible ? 'top-[98px]' : 'top-[68px]';
+  const shopNavCategories = SHOP_CATEGORIES.filter((category) => category.id !== 'all');
 
   return (
     <>
-      {/* Header - fixed. Contains the optional construction banner (slim
-          strip at the very top) and the nav row below it. The two are
-          wrapped in a single fixed container so they move as one unit
-          and share z-50 stacking. */}
       <header className="fixed top-0 left-0 right-0 z-50">
-        {/* Construction banner - SHOP ROUTES ONLY (see construction-banner.tsx).
-            Renders above the nav row so it is the first thing visible on
-            /shop. Not dismissible; stays for the whole visit while on shop. */}
-        <ConstructionBanner />
-
-        {/* Nav row - carries the scroll-state bg/padding (was previously on
-            the <header> itself; moved here when the banner was added so the
-            banner can have its own bg independent of scroll state). */}
+        {/* Nav row - carries the scroll-state bg/padding */}
         <div
           className={`transition-all duration-200 ${
             isScrolled
@@ -189,6 +146,8 @@ export function Navbar() {
                   src="/images/logo.webp"
                   alt="Weca Offroad Centre"
                   fill
+                  sizes="(max-width: 768px) 128px, (max-width: 1024px) 144px, 176px"
+                  loading="eager"
                   className="object-contain"
                   priority
                 />
@@ -197,24 +156,19 @@ export function Navbar() {
 
             {/* Desktop Navigation */}
             <div className="hidden lg:flex items-center gap-1">
-              {navLinks.map((link) => {
-                // Shop is rendered as a plain link while the catalog is
-                // in "Coming Soon" state. When real products land, swap
-                // this back to the dropdown above using siteConfig.features.
-                return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className={`px-4 py-2 text-xs font-accent uppercase tracking-wider transition-colors ${
+              {navLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={`px-4 py-2 text-xs font-accent uppercase tracking-wider transition-colors ${
                       isActive(link.href) || (link.href === '/shop' && pathname.startsWith('/shop'))
                         ? 'text-[#E67E22]'
                         : 'text-[#F5F5F5] hover:text-[#E67E22]'
                     }`}
                   >
-                    {link.label}
-                  </Link>
-                );
-              })}
+                  {link.label}
+                </Link>
+              ))}
 
               {/* More Dropdown */}
               <div 
@@ -293,70 +247,6 @@ export function Navbar() {
         </div>
       </header>
 
-      {/* Desktop Shop Dropdown */}
-      <AnimatePresence>
-        {isShopDropdownOpen && (
-          <motion.div
-            ref={dropdownRef}
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.12, ease: 'easeOut' }}
-            className={`fixed ${dropdownTop} left-1/2 -translate-x-1/2 z-40 hidden lg:block`}
-            onMouseEnter={handleShopMouseEnter}
-            onMouseLeave={handleShopMouseLeave}
-          >
-            <div className="bg-[#1A1A1A] border border-[#2A2A2A] p-6 min-w-[500px]">
-              <div className="grid grid-cols-2 gap-8">
-                {/* Categories */}
-                <div>
-                  <h3 className="text-[#E67E22] text-[10px] font-accent uppercase tracking-wider mb-4">
-                    Categories
-                  </h3>
-                  <div className="space-y-1">
-                    {shopCategories.slice(0, 6).map((category) => (
-                      <Link
-                        key={category.id}
-                        href={category.href}
-                        onClick={() => setIsShopDropdownOpen(false)}
-                        className="block text-muted-foreground hover:text-[#F5F5F5] hover:bg-[#2A2A2A] px-3 py-2 text-sm transition-colors"
-                      >
-                        {category.name}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Actions */}
-                <div className="border-l border-[#2A2A2A] pl-6">
-                  <h3 className="text-[#E67E22] text-[10px] font-accent uppercase tracking-wider mb-4">
-                    Quick Actions
-                  </h3>
-                  <div className="space-y-3">
-                    <Link
-                      href="/shop"
-                      onClick={() => setIsShopDropdownOpen(false)}
-                      className="flex items-center gap-2 text-[#F5F5F5] hover:text-[#E67E22] transition-colors"
-                    >
-                      <ArrowRight className="w-4 h-4" />
-                      <span className="text-sm">View All Products</span>
-                    </Link>
-                    <Link
-                      href="/contact"
-                      onClick={() => setIsShopDropdownOpen(false)}
-                      className="flex items-center gap-2 text-[#F5F5F5] hover:text-[#E67E22] transition-colors"
-                    >
-                      <ArrowRight className="w-4 h-4" />
-                      <span className="text-sm">Need Help Choosing?</span>
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       {/* Desktop More Dropdown */}
       <AnimatePresence>
         {isMoreDropdownOpen && (
@@ -366,7 +256,7 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.12, ease: 'easeOut' }}
-            className={`fixed ${dropdownTop} right-[calc((100vw-1280px)/2+32px)] z-40 hidden lg:block`}
+            className="fixed top-[68px] right-[calc((100vw-1280px)/2+32px)] z-40 hidden lg:block"
             onMouseEnter={handleMoreMouseEnter}
             onMouseLeave={handleMoreMouseLeave}
           >
@@ -420,6 +310,7 @@ export function Navbar() {
                       src="/images/logo.webp"
                       alt="Weca Offroad Centre"
                       fill
+                      sizes="112px"
                       className="object-contain"
                     />
                   </div>
@@ -464,14 +355,14 @@ export function Navbar() {
                                 transition={{ duration: 0.15 }}
                                 className="overflow-hidden pl-2"
                               >
-                                {shopCategories.slice(0, 6).map((category) => (
+                                {shopNavCategories.map((category) => (
                                   <li key={category.id}>
                                     <Link
-                                      href={category.href}
+                                      href={`/shop?category=${category.id}`}
                                       onClick={handleLinkClick}
                                       className="block py-2.5 px-4 text-muted-foreground hover:text-[#F5F5F5] transition-colors text-sm"
                                     >
-                                      {category.name}
+                                      {category.label}
                                     </Link>
                                   </li>
                                 ))}
@@ -481,7 +372,7 @@ export function Navbar() {
                                     onClick={handleLinkClick}
                                     className="block py-2.5 px-4 text-[#E67E22] font-medium text-sm"
                                   >
-                                    View All Products
+                                    View All Flagship Gear
                                   </Link>
                                 </li>
                               </motion.ul>
