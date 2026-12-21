@@ -665,8 +665,8 @@ export function WecaShopClient() {
           <div className="border border-[#DFDCD5] bg-white px-6 py-16 text-center">
             <h3 className="font-heading text-3xl text-[#111111]">No Matching Gear Found</h3>
             <p className="mx-auto mt-2 max-w-md text-sm text-[#5C5852]">
-              Try clearing your search or vehicle filter, or message our Swakopmund desk—we carry
-              316+ live stock lines beyond our curated flagship selection.
+              Try clearing your search or vehicle filter, or message our Swakopmund desk for
+              special-order 4x4 parts and vehicle-specific fitment requests.
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <button
@@ -757,9 +757,9 @@ export function WecaShopClient() {
               Stocked In Swakopmund
             </h3>
             <p className="mt-2.5 text-sm leading-relaxed text-[#4A4640]">
-              Browse {FLAGSHIP_PRODUCTS.length} verified 4x4, power, storage, recovery, armor, camp,
-              and electronics lines straight from our live floor stock—plus 200+ fasteners, brackets,
-              and consumables available on request via WhatsApp.
+              Browse all {FLAGSHIP_PRODUCTS.length} verified 4x4, power, storage, recovery, armor,
+              camp, hardware, and electronics lines straight from our Swakopmund stock sheet—ready
+              for pickup, fitment, or nationwide courier.
             </p>
           </div>
           <div>

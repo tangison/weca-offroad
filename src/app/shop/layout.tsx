@@ -5,13 +5,11 @@ import { FLAGSHIP_PRODUCTS } from '@/lib/shop-catalog';
 import { siteConfig } from '@/lib/config';
 
 export const metadata: Metadata = {
-  title: '4x4 Shop Namibia | 99 In-Stock Items (POA)',
-  description:
-    'Browse 99 verified 4x4 & overlanding SKUs in Swakopmund: EcoFlow power, drawers, bumpers, recovery & comms. Instant POA quotes via WhatsApp or email.',
+  title: `4x4 Shop Namibia | ${FLAGSHIP_PRODUCTS.length} Stock Items (POA)`,
+  description: `Browse ${FLAGSHIP_PRODUCTS.length} verified 4x4 & overlanding SKUs in Swakopmund: EcoFlow power, drawers, bumpers, recovery, hardware & comms. Instant POA quotes via WhatsApp or email.`,
   openGraph: {
     title: '4x4 Shop Namibia | Weca Offroad Centre',
-    description:
-      'Outfit your rig for Namib, Kunene & Kalahari routes with 99 verified Swakopmund stock items. Written POA quotes via WhatsApp or email.',
+    description: `Outfit your rig for Namib, Kunene & Kalahari routes with ${FLAGSHIP_PRODUCTS.length} verified Swakopmund stock items. Written POA quotes via WhatsApp or email.`,
     url: `${siteConfig.domain}/shop`,
     siteName: siteConfig.name,
     locale: siteConfig.seo.locale,
@@ -29,8 +27,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: '4x4 Shop Namibia | Weca Offroad Centre',
-    description:
-      '99 verified 4x4 & overlanding SKUs held in Swakopmund with instant POA quoting for Walvis Bay & Windhoek.',
+    description: `${FLAGSHIP_PRODUCTS.length} verified 4x4 & overlanding SKUs held in Swakopmund with instant POA quoting for Walvis Bay & Windhoek.`,
     images: [`${siteConfig.domain}/og-image.png`],
   },
   alternates: {
