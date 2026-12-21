@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect } from 'react';
-import Image from 'next/image';
 import { ArrowLeftRight, Check, MapPin, MessageCircle, Plus, Wrench, X } from 'lucide-react';
 import { getStockLabel, type FlagshipProduct } from '@/lib/shop-catalog';
 import { buildQuoteWhatsAppUrl } from '@/lib/quote-basket';
+import { ShopImage } from '@/components/shop/shop-image';
 
 interface QuickViewModalProps {
   product: FlagshipProduct | null;
@@ -84,7 +84,7 @@ export function QuickViewModal({
         {/* Left: Studio Product Media */}
         <div className="flex flex-col bg-[#EEEDE9]">
           <div className="relative aspect-[4/3] w-full flex-1 md:min-h-[380px]">
-            <Image
+            <ShopImage
               src={product.image}
               alt={product.imageAlt}
               fill
@@ -118,7 +118,7 @@ export function QuickViewModal({
               <span className="font-accent text-lg font-bold uppercase tracking-[0.06em] text-[#111111]">
                 POA
               </span>
-              <span className="ml-2 text-xs text-[#5C5852]">Price on Request (NAD inc. VAT)</span>
+              <span className="ml-2 text-xs text-[#5C5852]">POA (NAD · 15% VAT stated on quote)</span>
             </div>
             <span className="text-[11px] font-accent font-semibold uppercase tracking-[0.08em] text-[#2F6A3B]">
               {getStockLabel(product)}

@@ -22,9 +22,9 @@ import {
 } from '@/lib/quote-basket';
 
 describe('FLAGSHIP_PRODUCTS integrity & POA discipline', () => {
-  it('curates flagship products instead of dumping the raw 316-row sheet', () => {
-    expect(FLAGSHIP_PRODUCTS.length).toBeGreaterThanOrEqual(16);
-    expect(FLAGSHIP_PRODUCTS.length).toBeLessThanOrEqual(32);
+  it('populates the shop with verified real stock-list products', () => {
+    expect(FLAGSHIP_PRODUCTS.length).toBeGreaterThanOrEqual(90);
+    expect(FLAGSHIP_PRODUCTS.length).toBeLessThanOrEqual(150);
   });
 
   it('has unique ids and unique SKUs', () => {
@@ -32,12 +32,11 @@ describe('FLAGSHIP_PRODUCTS integrity & POA discipline', () => {
     expect(new Set(FLAGSHIP_PRODUCTS.map((p) => p.sku)).size).toBe(FLAGSHIP_PRODUCTS.length);
   });
 
-  it('enforces POA pricing with no exposed spreadsheet unit prices', () => {
+  it('enforces POA pricing with no exposed spreadsheet unit prices anywhere', () => {
     for (const product of FLAGSHIP_PRODUCTS) {
       expect(product.priceLabel).toBe('POA');
-      expect(product.summary).not.toMatch(/N\$\s*\d/);
-      expect(product.description).not.toMatch(/N\$\s*\d/);
     }
+    expect(JSON.stringify(FLAGSHIP_PRODUCTS)).not.toMatch(/N\$\s*\d/i);
   });
 
   it('references existing local raster assets in /public for every product', () => {

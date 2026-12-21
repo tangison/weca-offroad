@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Image from 'next/image';
-import { CheckCircle2, Mail, MessageCircle, Minus, Plus, Trash2, X } from 'lucide-react';
+import { CheckCircle2, Loader2, Mail, MessageCircle, Minus, Plus, Trash2, X } from 'lucide-react';
+import { ShopImage } from '@/components/shop/shop-image';
 import {
   buildQuoteMessage,
   buildQuoteSubject,
@@ -49,7 +49,11 @@ export function QuoteBasketDrawer({
   const [formLoadedAt] = useState(() => Date.now());
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [submittedState, setSubmittedState] = useState<{ channel: 'email' | 'whatsapp'; message: string } | null>(null);
+  const [submittedState, setSubmittedState] = useState<{
+    channel: 'email' | 'whatsapp';
+    message: string;
+    ref?: string;
+  } | null>(null);
 
   useEffect(() => {
     if (defaultVehicle && !vehicle) setVehicle(defaultVehicle);
@@ -125,9 +129,11 @@ export function QuoteBasketDrawer({
         );
         return;
       }
+      const quoteRef = `WECA-${String(Date.now()).slice(-6)}`;
       setSubmittedState({
         channel: 'email',
-        message: 'Your POA quote request has been sent to info@wecaoffroad.com. Expect a written NAD quotation within one business day.',
+        ref: quoteRef,
+        message: 'Your POA quote request has been sent to info@wecaoffroad.com. Expect a written NAD quotation (stating 15% Namibian VAT, valid 7 days) within one business day.',
       });
     } catch {
       setError('Could not reach the quote server. Please use WhatsApp Quote for immediate service.');
@@ -172,6 +178,11 @@ export function QuoteBasketDrawer({
             <div className="flex flex-col items-start py-8">
               <CheckCircle2 className="h-10 w-10 text-[#2F6A3B]" aria-hidden="true" />
               <h3 className="mt-4 font-heading text-3xl text-[#111111]">Quote Request Sent</h3>
+              {submittedState.ref && (
+                <p className="mt-2 bg-[#EEEDE9] px-3 py-1.5 font-accent text-xs font-bold uppercase tracking-[0.1em] text-[#111111] tabular-nums">
+                  Reference: {submittedState.ref}
+                </p>
+              )}
               <p className="mt-2 text-sm leading-relaxed text-[#4A4640]">{submittedState.message}</p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <button
@@ -217,7 +228,7 @@ export function QuoteBasketDrawer({
                 {items.map((item) => (
                   <div key={item.productId} className="flex gap-3.5 py-3.5">
                     <div className="relative h-16 w-20 shrink-0 overflow-hidden bg-[#EEEDE9]">
-                      <Image src={item.image} alt={item.name} fill sizes="80px" className="object-contain p-1.5 mix-blend-multiply" />
+                      <ShopImage src={item.image} alt={item.name} fill sizes="80px" className="object-contain p-1.5 mix-blend-multiply" />
                     </div>
                     <div className="flex min-w-0 flex-1 flex-col">
                       <div className="flex items-start justify-between gap-2">
@@ -414,11 +425,15 @@ export function QuoteBasketDrawer({
               disabled={submitting}
               className="flex min-h-[44px] w-full items-center justify-center gap-2 bg-[#111111] px-5 py-2.5 text-xs font-accent font-bold uppercase tracking-[0.09em] text-[#F5F5F5] transition-colors hover:bg-[#2A2A2A] disabled:opacity-50"
             >
-              <Mail className="h-4 w-4" aria-hidden="true" />
+              {submitting ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Mail className="h-4 w-4" aria-hidden="true" />
+              )}
               <span>{submitting ? 'Sending Request…' : 'Email Written Quote Request'}</span>
             </button>
             <p className="text-center text-[11px] text-[#5C5852]">
-              We beat any written quotation in Namibia · Mon–Fri 08:00–17:00
+              POA · 15% Namibian VAT &amp; 7-day validity stated on quote · Mon–Fri 08:00–17:00
             </p>
           </div>
         )}

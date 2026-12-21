@@ -1,12 +1,26 @@
 import { Metadata } from 'next';
 import { BreadcrumbStructuredData, ContactPageStructuredData } from '@/components/ui/structured-data';
 
+import { siteConfig } from '@/lib/config';
+
 export const metadata: Metadata = {
-  title: 'Contact Weca Offroad | Get a Quote Namibia',
-  description: 'Contact Weca Offroad Centre in Swakopmund for 4x4 accessories and fitment services. Get a quote, product inquiries, or visit our workshop.',
+  title: 'Contact & Get a Quote in Namibia',
+  description:
+    'Contact Weca Offroad Centre in Swakopmund Industrial for 4x4 accessories, POA quotes, and workshop fitment bookings. Call or WhatsApp +264 85 269 1942.',
   openGraph: {
-    title: 'Contact Weca Offroad | Get a Quote Namibia',
-    description: 'Get in touch with Namibia\'s #1 4x4 store. Quotes, inquiries, and visits welcome.',
+    title: 'Contact Weca Offroad Centre | Get a Quote Namibia',
+    description: 'WhatsApp, email, or visit our Swakopmund Industrial 4x4 workshop for quotes and fitment.',
+    url: `${siteConfig.domain}/contact`,
+    siteName: siteConfig.name,
+    locale: siteConfig.seo.locale,
+    type: 'website',
+    images: [{ url: `${siteConfig.domain}/og-image.png`, width: 1200, height: 630, alt: 'Contact Weca Offroad Centre Swakopmund' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Contact Weca Offroad Centre | Namibia',
+    description: 'Call or WhatsApp +264 85 269 1942 or visit Swakopmund Industrial for 4x4 quotes.',
+    images: [`${siteConfig.domain}/og-image.png`],
   },
   alternates: {
     canonical: '/contact',

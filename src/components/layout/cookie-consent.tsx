@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { Cookie, X } from 'lucide-react';
+import { X } from 'lucide-react';
 
 /**
  * Cookie consent banner.
@@ -88,14 +89,22 @@ export function CookieConsent() {
       className="fixed inset-x-0 bottom-0 z-[60] border-t border-[#2A2A2A] bg-[#0D0D0D]/95 backdrop-blur-sm animate-in slide-in-from-bottom duration-300"
     >
       <div className="mx-auto flex max-w-[1440px] flex-col gap-2.5 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between lg:px-10">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <Cookie className="h-4 w-4 shrink-0 text-[#E67E22]" aria-hidden="true" />
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="relative h-7 w-7 shrink-0 overflow-hidden rounded-sm border border-[#2A2A2A] bg-[#0D0D0D] p-0.5">
+            <Image
+              src="/images/logo.webp"
+              alt="Weca Offroad Centre"
+              fill
+              sizes="28px"
+              className="object-contain"
+            />
+          </div>
           <div className="min-w-0">
             <span id="cookie-consent-title" className="sr-only">
-              Cookies on this site
+              Cookies and local storage on this site
             </span>
             <p id="cookie-consent-desc" className="text-[11px] leading-snug text-[#D4D4D4] sm:text-xs">
-              First-party cookies only, plus third-party embeds when interacted with. No ad trackers.{' '}
+              Uses browser storage for your quote basket and comparison list, plus third-party embeds when clicked. No ad trackers.{' '}
               <Link href="/legal/cookies" className="text-[#E67E22] hover:underline">
                 Cookie Policy
               </Link>

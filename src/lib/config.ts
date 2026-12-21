@@ -184,12 +184,13 @@ export const siteConfig = {
   
   // Shop categories (mirrors src/lib/shop-catalog.ts)
   categories: [
-    { id: 'all', name: 'All Flagship Gear', slug: 'all' },
+    { id: 'all', name: 'All 4x4 Gear', slug: 'all' },
     { id: 'power-solar', name: 'Power & Solar', slug: 'power-solar' },
     { id: 'storage-drawers', name: 'Drawers & Storage', slug: 'storage-drawers' },
     { id: 'bumpers-protection', name: 'Bumpers & Armor', slug: 'bumpers-protection' },
     { id: 'recovery-air', name: 'Recovery & Air', slug: 'recovery-air' },
     { id: 'camp-expedition', name: 'Camp & Water', slug: 'camp-expedition' },
+    { id: 'vehicle-electronics', name: 'Vehicle Parts & Comms', slug: 'vehicle-electronics' },
   ],
   
   // Feature flags

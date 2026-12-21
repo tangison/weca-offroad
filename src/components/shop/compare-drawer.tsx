@@ -1,8 +1,9 @@
 'use client';
 
-import Image from 'next/image';
+import { useEffect } from 'react';
 import { ArrowLeftRight, Plus, Trash2, X } from 'lucide-react';
 import { getStockLabel, type FlagshipProduct } from '@/lib/shop-catalog';
+import { ShopImage } from '@/components/shop/shop-image';
 
 interface CompareDrawerProps {
   items: readonly FlagshipProduct[];
@@ -23,6 +24,20 @@ export function CompareDrawer({
   onClear,
   onAddToQuote,
 }: CompareDrawerProps) {
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isOpen, onClose]);
+
   if (items.length === 0) return null;
 
   return (
@@ -114,7 +129,7 @@ export function CompareDrawer({
                     {items.map((item) => (
                       <th key={item.id} className="w-64 border-b border-[#DFDCD5] px-4 py-3 align-top">
                         <div className="relative mb-3 aspect-[4/3] w-full overflow-hidden bg-[#EEEDE9]">
-                          <Image
+                          <ShopImage
                             src={item.image}
                             alt={item.imageAlt}
                             fill

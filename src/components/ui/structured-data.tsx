@@ -327,10 +327,10 @@ export function ProductCatalogStructuredData({
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
     '@id': `${siteConfig.domain}/shop#collection`,
-    name: 'Weca Offroad Centre — Flagship 4x4 & Overlanding Shop (Namibia)',
+    name: 'Weca Offroad Centre — 4x4 & Overlanding Shop (Namibia)',
     url: `${siteConfig.domain}/shop`,
     description:
-      'Curated flagship 4x4 accessories held in Swakopmund with dispatch to Walvis Bay and Windhoek. All items priced POA (Price on Request).',
+      'Verified 4x4 accessories held in Swakopmund with dispatch to Walvis Bay and Windhoek. All items priced POA (Price on Request) in NAD.',
     isPartOf: {
       '@type': 'WebSite',
       '@id': `${siteConfig.domain}/#website`,

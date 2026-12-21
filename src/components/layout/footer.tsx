@@ -140,6 +140,20 @@ export function Footer() {
                 </Link>
                 <span aria-hidden="true" className="text-muted-foreground/50 text-[11px]">·</span>
                 <Link
+                  href="/legal/returns"
+                  className="text-muted-foreground hover:text-[#E67E22] transition-colors text-[11px] font-body"
+                >
+                  Returns
+                </Link>
+                <span aria-hidden="true" className="text-muted-foreground/50 text-[11px]">·</span>
+                <Link
+                  href="/legal/shipping"
+                  className="text-muted-foreground hover:text-[#E67E22] transition-colors text-[11px] font-body"
+                >
+                  Shipping
+                </Link>
+                <span aria-hidden="true" className="text-muted-foreground/50 text-[11px]">·</span>
+                <Link
                   href="/legal/cookies"
                   className="text-muted-foreground hover:text-[#E67E22] transition-colors text-[11px] font-body"
                 >

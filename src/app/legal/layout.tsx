@@ -28,8 +28,8 @@ export default function LegalLayout({
       />
       {/* Slim accent strip - the actual page <h1> lives in each child page
           so that we never render more than one h1 per route. */}
-      <div className="h-px bg-[#E67E22]" aria-hidden="true" />
-      <div className="container mx-auto px-4 lg:px-8 py-12 md:py-16">
+      <div className="container mx-auto px-4 lg:px-8 pt-[108px] md:pt-[124px] pb-16">
+        <div className="h-px bg-[#E67E22]/60 mb-10 max-w-3xl mx-auto" aria-hidden="true" />
         <div className="max-w-3xl mx-auto">
           {children}
         </div>

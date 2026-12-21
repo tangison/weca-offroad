@@ -11,6 +11,7 @@ import {
   Search,
   ShoppingBag,
   SlidersHorizontal,
+  WifiOff,
   X,
 } from 'lucide-react';
 import {
@@ -18,6 +19,7 @@ import {
   NAMIBIA_HUBS,
   SHOP_CATEGORIES,
   filterCatalog,
+  getBrands,
   getCategoryCounts,
   getVehicleMakes,
   getVehicleModels,
@@ -41,6 +43,8 @@ import { CompareDrawer } from '@/components/shop/compare-drawer';
 import { QuoteBasketDrawer } from '@/components/shop/quote-basket-drawer';
 
 const STORAGE_KEY = 'weca_poa_quote_basket_v1';
+const COMPARE_STORAGE_KEY = 'weca_compare_v1';
+const PAGE_SIZE = 24;
 
 const ROUTE_OPTIONS: readonly RouteTag[] = [
   'Namib Dunes',
@@ -59,12 +63,15 @@ function mapLegacyCategory(param: string | null): FlagshipCategoryId {
   if (isValidCategory(param)) return param;
   const map: Record<string, FlagshipCategoryId> = {
     power: 'power-solar',
-    lighting: 'power-solar',
+    lighting: 'vehicle-electronics',
+    navigation: 'vehicle-electronics',
+    electronics: 'vehicle-electronics',
     canopies: 'storage-drawers',
     'roof-racks': 'storage-drawers',
     bumpers: 'bumpers-protection',
     suspension: 'bumpers-protection',
     recovery: 'recovery-air',
+    winches: 'recovery-air',
     tyres: 'recovery-air',
     camping: 'camp-expedition',
     'rooftop-tents': 'camp-expedition',
@@ -83,10 +90,13 @@ export function WecaShopClient() {
   const [model, setModel] = useState('');
   const [year, setYear] = useState('');
   const [routeFilter, setRouteFilter] = useState('');
+  const [brandFilter, setBrandFilter] = useState('');
   const [inStockOnly, setInStockOnly] = useState(false);
   const [search, setSearch] = useState(() => searchParams.get('search') ?? '');
   const [sort, setSort] = useState<SortOption>('featured');
   const [mobileFitmentOpen, setMobileFitmentOpen] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [isOnline, setIsOnline] = useState(true);
 
   // Interactive drawers & modals
   const [basket, setBasket] = useState<QuoteBasketItem[]>([]);
@@ -101,13 +111,21 @@ export function WecaShopClient() {
   const [isCompareOpen, setIsCompareOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
-  // Hydrate persistent quote basket from localStorage
+  // Hydrate persistent quote basket & comparison list from localStorage
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved) as QuoteBasketItem[];
         if (Array.isArray(parsed)) setBasket(parsed);
+      }
+      const savedCompare = window.localStorage.getItem(COMPARE_STORAGE_KEY);
+      if (savedCompare) {
+        const parsedCompare = JSON.parse(savedCompare) as string[];
+        if (Array.isArray(parsedCompare)) {
+          const validIds = new Set(FLAGSHIP_PRODUCTS.map((p) => p.id));
+          setCompareIds(parsedCompare.filter((id) => validIds.has(id)).slice(0, 3));
+        }
       }
     } catch {
       // ignore corrupted storage
@@ -125,6 +143,32 @@ export function WecaShopClient() {
     }
   }, [basket, hydrated]);
 
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      window.localStorage.setItem(COMPARE_STORAGE_KEY, JSON.stringify(compareIds));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [compareIds, hydrated]);
+
+  // Monitor browser online/offline connectivity
+  useEffect(() => {
+    const updateStatus = () => setIsOnline(navigator.onLine);
+    updateStatus();
+    window.addEventListener('online', updateStatus);
+    window.addEventListener('offline', updateStatus);
+    return () => {
+      window.removeEventListener('online', updateStatus);
+      window.removeEventListener('offline', updateStatus);
+    };
+  }, []);
+
+  // Reset pagination whenever filters or sort change
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [category, make, model, year, routeFilter, brandFilter, inStockOnly, search, sort]);
+
   // Brief non-intrusive feedback banner when adding items
   useEffect(() => {
     if (!notice) return;
@@ -135,6 +179,7 @@ export function WecaShopClient() {
   const makes = useMemo(() => getVehicleMakes(), []);
   const models = useMemo(() => getVehicleModels(make), [make]);
   const years = useMemo(() => getVehicleYears(make, model), [make, model]);
+  const brands = useMemo(() => getBrands(FLAGSHIP_PRODUCTS), []);
   const categoryCounts = useMemo(() => getCategoryCounts(), []);
 
   const selectedVehicleLabel = model ? `${make} ${model}${year ? ` (${year})` : ''}` : make;
@@ -146,12 +191,19 @@ export function WecaShopClient() {
         category,
         vehicle: vehicleFilterToken,
         route: routeFilter,
+        brand: brandFilter || undefined,
         inStockOnly,
         search,
         sort,
       }),
-    [category, vehicleFilterToken, routeFilter, inStockOnly, search, sort],
+    [category, vehicleFilterToken, routeFilter, brandFilter, inStockOnly, search, sort],
   );
+
+  const visibleProducts = useMemo(
+    () => filteredProducts.slice(0, visibleCount),
+    [filteredProducts, visibleCount],
+  );
+  const remainingCount = Math.max(0, filteredProducts.length - visibleProducts.length);
 
   const activeCategoryDef =
     SHOP_CATEGORIES.find((cat) => cat.id === category) ?? SHOP_CATEGORIES[0];
@@ -172,7 +224,14 @@ export function WecaShopClient() {
   }, [basket]);
 
   const hasActiveFilters = Boolean(
-    category !== 'all' || make || model || year || routeFilter || inStockOnly || search.trim(),
+    category !== 'all' ||
+      make ||
+      model ||
+      year ||
+      routeFilter ||
+      brandFilter ||
+      inStockOnly ||
+      search.trim(),
   );
 
   function handleResetFilters() {
@@ -181,9 +240,11 @@ export function WecaShopClient() {
     setModel('');
     setYear('');
     setRouteFilter('');
+    setBrandFilter('');
     setInStockOnly(false);
     setSearch('');
     setSort('featured');
+    setVisibleCount(PAGE_SIZE);
   }
 
   function handleAddToQuote(product: FlagshipProduct) {
@@ -240,9 +301,9 @@ export function WecaShopClient() {
                 Built for the Namib. Quoted On Request.
               </h1>
               <p className="mt-2.5 max-w-xl text-[13px] leading-relaxed text-[#D4D4D4] sm:text-sm">
-                Flagship 4x4 hardware curated from live Swakopmund stock for Kunene corrugations,
-                Kalahari sand, and Skeleton Coast salt air. All prices are POA with written quotes
-                via WhatsApp or email.
+                {FLAGSHIP_PRODUCTS.length} verified 4x4 SKUs stocked in Swakopmund for Kunene
+                corrugations, Kalahari sand, and Skeleton Coast salt air. All prices are POA with
+                written quotes via WhatsApp or email.
               </p>
             </div>
 
@@ -251,12 +312,28 @@ export function WecaShopClient() {
                 href="#catalog"
                 className="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap bg-[#E67E22] px-6 py-2.5 text-xs font-accent font-bold uppercase tracking-[0.1em] text-[#0D0D0D] transition-colors hover:bg-[#F39C12]"
               >
-                Browse Flagship Gear
+                Browse {FLAGSHIP_PRODUCTS.length} Items
               </a>
             </div>
           </div>
         </div>
       </section>
+
+      {/* Offline Banner */}
+      {!isOnline && (
+        <div
+          role="alert"
+          className="border-b border-[#E67E22]/50 bg-[#FFF4E8] px-4 py-2.5 text-[#5C3107]"
+        >
+          <div className="mx-auto flex max-w-[1440px] items-center gap-2 text-xs font-medium lg:px-10">
+            <WifiOff className="h-4 w-4 shrink-0 text-[#B95D0F]" aria-hidden="true" />
+            <span>
+              You appear to be offline. You can keep building your POA quote basket locally—send it
+              via WhatsApp or email once signal returns.
+            </span>
+          </div>
+        </div>
+      )}
 
       {/* Band 2: Signature Vehicle Fitment Bar (Mirrors Front Runner Dometic bar) */}
       <section
@@ -490,6 +567,21 @@ export function WecaShopClient() {
               />
             </div>
 
+            {/* Brand filter */}
+            <select
+              aria-label="Filter by brand"
+              value={brandFilter}
+              onChange={(e) => setBrandFilter(e.target.value)}
+              className="h-10 border border-[#D4D0C7] bg-white px-3 text-xs text-[#111111] focus:border-[#111111] focus:outline-none"
+            >
+              <option value="">All Brands ({brands.length})</option>
+              {brands.map((brand) => (
+                <option key={brand} value={brand}>
+                  {brand}
+                </option>
+              ))}
+            </select>
+
             {/* Route suitability filter */}
             <select
               aria-label="Filter by Namibian route"
@@ -596,23 +688,51 @@ export function WecaShopClient() {
             </div>
           </div>
         ) : (
-          <div
-            className="grid grid-cols-2 gap-x-3.5 gap-y-8 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-12"
-            data-testid="product-grid"
-          >
-            {filteredProducts.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                qtyInBasket={qtyByProductId.get(product.id) ?? 0}
-                isCompared={compareIds.includes(product.id)}
-                compareDisabled={compareIds.length >= 3}
-                onAddToQuote={handleAddToQuote}
-                onQuickView={setQuickViewProduct}
-                onToggleCompare={handleToggleCompare}
-              />
-            ))}
-          </div>
+          <>
+            <div
+              className="grid grid-cols-2 gap-x-3.5 gap-y-8 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-12"
+              data-testid="product-grid"
+            >
+              {visibleProducts.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  qtyInBasket={qtyByProductId.get(product.id) ?? 0}
+                  isCompared={compareIds.includes(product.id)}
+                  compareDisabled={compareIds.length >= 3}
+                  onAddToQuote={handleAddToQuote}
+                  onQuickView={setQuickViewProduct}
+                  onToggleCompare={handleToggleCompare}
+                />
+              ))}
+            </div>
+
+            {remainingCount > 0 && (
+              <div className="mt-12 flex flex-col items-center justify-center gap-3 border-t border-[#DFDCD5] pt-8 sm:flex-row">
+                <span className="font-accent text-[11px] font-semibold uppercase tracking-[0.1em] text-[#5C5852] tabular-nums">
+                  Showing {visibleProducts.length} of {filteredProducts.length} items
+                </span>
+                <div className="flex flex-wrap items-center justify-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+                    className="min-h-[44px] bg-[#111111] px-6 py-2.5 text-xs font-accent font-bold uppercase tracking-[0.1em] text-[#F5F5F5] transition-colors hover:bg-[#E67E22] hover:text-[#0D0D0D]"
+                  >
+                    Load {Math.min(PAGE_SIZE, remainingCount)} More
+                  </button>
+                  {remainingCount > PAGE_SIZE && (
+                    <button
+                      type="button"
+                      onClick={() => setVisibleCount(filteredProducts.length)}
+                      className="min-h-[44px] border border-[#111111] bg-white px-5 py-2.5 text-xs font-accent font-bold uppercase tracking-[0.1em] text-[#111111] transition-colors hover:bg-[#111111] hover:text-white"
+                    >
+                      Show All ({filteredProducts.length})
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+          </>
         )}
 
         {/* Namibia Distribution & Price-Match Strip */}
@@ -630,17 +750,16 @@ export function WecaShopClient() {
           ))}
         </div>
 
-        {/* Editorial 3-Column Buying Guide (Mirrors Dometic Front Runner footer guide) */}
+        {/* Editorial 3-Column Buying Guide */}
         <div className="mt-16 grid grid-cols-1 gap-8 border-t border-[#DFDCD5] pt-12 md:grid-cols-3">
           <div>
             <h3 className="font-heading text-2xl tracking-wide text-[#111111]">
-              Curated Over Clutter
+              Stocked In Swakopmund
             </h3>
             <p className="mt-2.5 text-sm leading-relaxed text-[#4A4640]">
-              Instead of dumping 316 raw line items into a noisy grid, we showcase the flagship
-              power, storage, armor, recovery, and camp essentials Namibian tourers actually rely
-              on. Looking for a specific spare part or bracket? Message us on WhatsApp and we check
-              the floor immediately.
+              Browse {FLAGSHIP_PRODUCTS.length} verified 4x4, power, storage, recovery, armor, camp,
+              and electronics lines straight from our live floor stock—plus 200+ fasteners, brackets,
+              and consumables available on request via WhatsApp.
             </p>
           </div>
           <div>
@@ -649,8 +768,8 @@ export function WecaShopClient() {
             </h3>
             <p className="mt-2.5 text-sm leading-relaxed text-[#4A4640]">
               Every item is listed POA (Price on Request) so we can quote accurate current landed
-              NAD pricing, bundle workshop fitment cleanly, and beat any valid written quotation in
-              Namibia without locking you into stale online numbers.
+              NAD pricing with 15% Namibian VAT clearly stated, valid for 7 days, and bundle
+              workshop fitment without locking you into stale online numbers.
             </p>
           </div>
           <div>
@@ -663,6 +782,38 @@ export function WecaShopClient() {
               Bay dunes, Damaraland gravel, and remote Kunene crossings.
             </p>
           </div>
+        </div>
+
+        {/* Namibian Compliance, Quote Validity & Image Attribution Strip */}
+        <div className="mt-10 border-t border-[#DFDCD5] pt-6 text-[11px] leading-relaxed text-[#5C5852]">
+          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+            <p className="max-w-3xl">
+              <strong className="font-semibold text-[#111111]">Namibia Quote Terms:</strong> All
+              items are quoted strictly on a POA basis in NAD with{' '}
+              <strong className="font-semibold text-[#111111]">15% Namibian VAT</strong> itemised
+              on your written quote. Written quotes remain valid for{' '}
+              <strong className="font-semibold text-[#111111]">7 calendar days</strong> subject to
+              stock availability. Vehicle-specific parts undergo final VIN / SKU fitment
+              verification prior to dispatch or workshop booking.
+            </p>
+            <div className="flex shrink-0 flex-wrap items-center gap-4 font-accent font-semibold uppercase tracking-[0.08em]">
+              <Link href="/legal/returns" className="text-[#111111] underline underline-offset-4 hover:text-[#B95D0F]">
+                Returns & Guarantee
+              </Link>
+              <Link href="/legal/shipping" className="text-[#111111] underline underline-offset-4 hover:text-[#B95D0F]">
+                Namibia Freight
+              </Link>
+              <Link href="/legal/terms" className="text-[#111111] underline underline-offset-4 hover:text-[#B95D0F]">
+                Full Terms
+              </Link>
+            </div>
+          </div>
+          <p className="mt-2.5 text-[10px] text-[#767168]">
+            Third-party product trademarks and reference photography remain the property of their
+            respective manufacturers and authorized distributors (including EcoFlow, Dometic Front
+            Runner, Tentco, Runva, Hi-Lift, GOBI X, Airmax, Intervolt, Rhinoman, and Moremi) and
+            are displayed solely for accurate identification and quotation purposes.
+          </p>
         </div>
       </section>
 

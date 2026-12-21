@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Bebas_Neue, Montserrat, Rajdhani } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
@@ -35,8 +35,18 @@ const rajdhani = Rajdhani({
   display: "swap",
 });
 
+export const viewport: Viewport = {
+  themeColor: "#0D0D0D",
+  colorScheme: "dark",
+  width: "device-width",
+  initialScale: 1,
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.domain),
+  applicationName: siteConfig.name,
+  category: "Automotive & 4x4 Accessories",
+  referrer: "origin-when-cross-origin",
   title: {
     default: siteConfig.seo.defaultTitle,
     template: siteConfig.seo.titleTemplate,
@@ -65,6 +75,11 @@ export const metadata: Metadata = {
     ],
   },
   manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: siteConfig.shortName,
+    statusBarStyle: "black-translucent",
+  },
   openGraph: {
     title: siteConfig.seo.defaultTitle,
     description: siteConfig.seo.defaultDescription,
@@ -77,7 +92,8 @@ export const metadata: Metadata = {
         url: `${siteConfig.domain}/og-image.png`,
         width: 1200,
         height: 630,
-        alt: siteConfig.name,
+        type: "image/png",
+        alt: "Weca Offroad Centre — 4x4 Accessories & Fitment in Swakopmund, Namibia",
       },
     ],
   },
@@ -95,10 +111,19 @@ export const metadata: Metadata = {
     googleBot: {
       index: true,
       follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
     },
   },
   alternates: {
     canonical: siteConfig.domain,
+  },
+  other: {
+    "geo.region": "NA-ER",
+    "geo.placename": "Swakopmund",
+    "geo.position": `${siteConfig.location.coordinates.lat};${siteConfig.location.coordinates.lng}`,
+    ICBM: `${siteConfig.location.coordinates.lat}, ${siteConfig.location.coordinates.lng}`,
   },
   verification: {
     // Bing Webmaster Tools verification token.

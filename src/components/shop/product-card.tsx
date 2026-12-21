@@ -1,8 +1,8 @@
 'use client';
 
-import Image from 'next/image';
 import { ArrowLeftRight, Check, Eye, Plus } from 'lucide-react';
 import { getStockLabel, type FlagshipProduct } from '@/lib/shop-catalog';
+import { ShopImage } from '@/components/shop/shop-image';
 
 interface ProductCardProps {
   product: FlagshipProduct;
@@ -44,7 +44,7 @@ export function ProductCard({
           className="relative block h-full w-full text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#E67E22]"
           aria-label={`Inspect technical specs for ${product.name}`}
         >
-          <Image
+          <ShopImage
             src={product.image}
             alt={product.imageAlt}
             fill
@@ -136,7 +136,7 @@ export function ProductCard({
             <button
               type="button"
               onClick={() => onAddToQuote(product)}
-              className={`inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-3 py-2 text-[11px] font-accent font-bold uppercase tracking-[0.08em] transition-colors min-h-[38px] ${
+              className={`inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-3 py-2 text-[11px] font-accent font-bold uppercase tracking-[0.08em] transition-colors min-h-[44px] ${
                 qtyInBasket > 0
                   ? 'bg-[#E67E22] text-[#0D0D0D] hover:bg-[#F39C12]'
                   : 'bg-[#111111] text-[#F5F5F5] hover:bg-[#E67E22] hover:text-[#0D0D0D]'

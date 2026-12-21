@@ -1,11 +1,12 @@
 /**
- * Curated Flagship Catalog for Weca Offroad Centre (/shop).
+ * Curated Full Catalog for Weca Offroad Centre (/shop).
  *
  * Source of truth: verified Weca Offroad Centre Swakopmund stock list (316 items).
- * Deliberately curated to the 20 strongest flagship overlanding & 4x4 SKUs
- * rather than dumping minor consumables. Every item is priced strictly as POA
- * (Price on Request) — internal spreadsheet unit prices are never exposed.
+ * Features 99 verified in-stock 4x4, power, storage, armor, recovery, camp, and
+ * vehicle electronics SKUs. Every item is priced strictly as POA (Price on Request)
+ * — internal spreadsheet unit prices are never exposed.
  */
+import { EXTENDED_PRODUCTS } from '@/lib/shop-catalog-extended';
 
 export type FlagshipCategoryId =
   | 'all'
@@ -13,7 +14,8 @@ export type FlagshipCategoryId =
   | 'storage-drawers'
   | 'bumpers-protection'
   | 'recovery-air'
-  | 'camp-expedition';
+  | 'camp-expedition'
+  | 'vehicle-electronics';
 
 export type StockStatus = 'in-stock' | 'low-stock' | 'on-order';
 
@@ -25,7 +27,9 @@ export type FitmentTag =
   | 'Ford Ranger'
   | 'Isuzu D-Max'
   | 'Jeep Wrangler JK/JL'
-  | 'Suzuki Jimny';
+  | 'Suzuki Jimny'
+  | 'VW Amarok'
+  | 'GWM P-Series';
 
 export type RouteTag =
   | 'Namib Dunes'
@@ -82,39 +86,45 @@ export interface ShopCategoryDef {
 export const SHOP_CATEGORIES: readonly ShopCategoryDef[] = [
   {
     id: 'all',
-    label: 'All Flagship Gear',
+    label: 'All 4x4 Gear',
     shortLabel: 'All Gear',
-    description: 'Curated expedition hardware held in Swakopmund and distributed to Walvis Bay and Windhoek.',
+    description: 'Verified expedition hardware held in Swakopmund and distributed to Walvis Bay and Windhoek.',
   },
   {
     id: 'power-solar',
     label: 'Power & Solar',
     shortLabel: 'Power & Solar',
-    description: 'Lithium stations, alternator fast-chargers, DC-DC dual-battery kits, and folding solar blankets.',
+    description: 'Lithium stations, alternator fast-chargers, DC-DC dual-battery kits, inverters, and solar panels.',
   },
   {
     id: 'storage-drawers',
     label: 'Drawers & Storage',
     shortLabel: 'Storage & Racks',
-    description: 'Modular drawer decks, Cub Pack cargo systems, racks, tie-down rings, and Stratchit lashings.',
+    description: 'Modular drawer decks, canopy units, toolboxes, racks, tie-down rings, and Stratchit lashings.',
   },
   {
     id: 'bumpers-protection',
     label: 'Bumpers & Armor',
     shortLabel: 'Armor & Bumpers',
-    description: 'Winch-ready replacement bumpers engineered for corrugated gravel roads and bush approaches.',
+    description: 'Winch-ready replacement bumpers, Rhino Bars, grilles, flares, and bonnet guards.',
   },
   {
     id: 'recovery-air',
     label: 'Recovery & Air',
     shortLabel: 'Recovery & Air',
-    description: 'Traction boards, Hi-Lift jacks, winch remotes, and onboard air built for soft Namib sand.',
+    description: 'Traction boards, Hi-Lift jacks, kinetic ropes, shackles, deflators, and onboard compressors.',
   },
   {
     id: 'camp-expedition',
     label: 'Camp & Water',
     shortLabel: 'Camp & Water',
-    description: 'Compact expedition seating, 20L steel jerry cans, and overland hydration tanks.',
+    description: 'Camping trailers, rooftop tents, ammo boxes, braai grids, geysers, fridges, and hydration tanks.',
+  },
+  {
+    id: 'vehicle-electronics',
+    label: 'Vehicle Parts & Comms',
+    shortLabel: 'Parts & Comms',
+    description: 'Switch panels, two-way radios, iDrive controllers, LED lighting, gas struts, and security locks.',
   },
 ] as const;
 
@@ -126,6 +136,8 @@ export const VEHICLE_MATRIX: readonly VehicleCompatibility[] = [
   { make: 'Isuzu', model: 'D-Max', years: ['2022–Current', '2017–2021'] },
   { make: 'Jeep', model: 'Wrangler JK/JL', years: ['2018–Current (JL)', '2007–2017 (JK)'] },
   { make: 'Suzuki', model: 'Jimny', years: ['2019–Current (JB74)'] },
+  { make: 'VW', model: 'Amarok', years: ['2022–Current'] },
+  { make: 'GWM', model: 'P-Series', years: ['2021–Current'] },
 ] as const;
 
 export const NAMIBIA_HUBS = [
@@ -852,6 +864,7 @@ export const FLAGSHIP_PRODUCTS: readonly FlagshipProduct[] = [
     bestseller: true,
     officialSourceLabel: 'Airmax SA Reference',
   },
+  ...EXTENDED_PRODUCTS,
 ] as const;
 
 export type SortOption = 'featured' | 'name-asc' | 'brand-asc' | 'availability';
@@ -860,9 +873,14 @@ export interface CatalogFilterState {
   category: FlagshipCategoryId;
   vehicle: string;
   route: string;
+  brand?: string;
   inStockOnly: boolean;
   search: string;
   sort: SortOption;
+}
+
+export function getBrands(products: readonly FlagshipProduct[] = FLAGSHIP_PRODUCTS): string[] {
+  return [...new Set(products.map((p) => p.brand))].sort((a, b) => a.localeCompare(b));
 }
 
 export function getVehicleModels(make: string): string[] {
@@ -887,6 +905,7 @@ export function getCategoryCounts(): Record<FlagshipCategoryId, number> {
     'bumpers-protection': 0,
     'recovery-air': 0,
     'camp-expedition': 0,
+    'vehicle-electronics': 0,
   };
   for (const item of FLAGSHIP_PRODUCTS) {
     counts[item.category] += 1;
@@ -912,6 +931,9 @@ export function filterCatalog(
 
   const filtered = products.filter((product) => {
     if (filters.category !== 'all' && product.category !== filters.category) {
+      return false;
+    }
+    if (filters.brand && product.brand !== filters.brand) {
       return false;
     }
     if (filters.inStockOnly && product.stockStatus === 'on-order') {

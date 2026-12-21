@@ -85,13 +85,25 @@ const pages: PageEntry[] = [
   {
     href: '/legal/terms',
     title: 'Terms of Service',
-    description: 'The terms that apply when you order, quote, or fit a product through us.',
+    description: 'POA quote terms, 15% Namibian VAT basis, 7-day validity, and VIN/SKU fitment verification.',
+    category: 'Legal',
+  },
+  {
+    href: '/legal/returns',
+    title: 'Returns & Warranties',
+    description: '14-day stock returns, 6-month fitment workmanship warranty, and manufacturer guarantees.',
+    category: 'Legal',
+  },
+  {
+    href: '/legal/shipping',
+    title: 'Shipping & Collection',
+    description: 'Swakopmund collection, Walvis Bay coastal run, Windhoek overnight courier, and regional freight.',
     category: 'Legal',
   },
   {
     href: '/legal/cookies',
     title: 'Cookie Policy',
-    description: 'Which cookies this site sets, which are set by embedded Google and Facebook content, and how to control them.',
+    description: 'Browser storage for your quote basket and comparison list, plus third-party embed cookies.',
     category: 'Legal',
   },
   {

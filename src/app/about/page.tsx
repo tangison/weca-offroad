@@ -22,12 +22,27 @@ import {
 import { businessInfo } from '@/lib/data';
 import { FacebookPageEmbed } from '@/components/ui/facebook-page-embed';
 
+import { siteConfig } from '@/lib/config';
+
 export const metadata: Metadata = {
-  title: 'About Weca Offroad | Swakopmund 4x4 Experts',
-  description: 'Learn about Weca Offroad Centre, Namibia\'s trusted 4x4 accessories and fitment specialists. Founded in Swakopmund, serving all of Namibia.',
+  title: 'About Swakopmund 4x4 Experts',
+  description:
+    'Meet Weca Offroad Centre, Namibia’s trusted 4x4 accessories and fitment specialists in Swakopmund Industrial since 2015. Honest advice and pro installs.',
   openGraph: {
-    title: 'About Weca Offroad | Swakopmund 4x4 Experts',
-    description: 'Namibia\'s trusted 4x4 accessories and fitment specialists since 2015.',
+    title: 'About Weca Offroad Centre | Swakopmund 4x4 Experts',
+    description:
+      'Namibia’s trusted 4x4 accessories and professional fitment specialists in Swakopmund since 2015.',
+    url: `${siteConfig.domain}/about`,
+    siteName: siteConfig.name,
+    locale: siteConfig.seo.locale,
+    type: 'website',
+    images: [{ url: `${siteConfig.domain}/og-image.png`, width: 1200, height: 630, alt: 'Weca Offroad Centre Workshop, Swakopmund' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'About Weca Offroad Centre | Swakopmund 4x4 Experts',
+    description: 'Namibia’s trusted 4x4 accessories and fitment workshop in Swakopmund since 2015.',
+    images: [`${siteConfig.domain}/og-image.png`],
   },
   alternates: {
     canonical: '/about',
