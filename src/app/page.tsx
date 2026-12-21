@@ -144,7 +144,7 @@ export default function HomePage() {
                     <div className="relative h-40 overflow-hidden">
                       <Image
                         src={service.image}
-                        alt={service.name}
+                        alt={service.imageAlt}
                         fill
                         className="object-cover group-hover:scale-105 transition-transform duration-500"
                       />
@@ -158,7 +158,9 @@ export default function HomePage() {
                         {service.description}
                       </p>
                       <p className="text-[#E67E22] font-accent font-semibold text-xs">
-                        From {service.startingPrice}
+                        {!service.startingPrice || service.startingPrice === 'On Request'
+                          ? 'On Request'
+                          : `From ${service.startingPrice}`}
                       </p>
                     </CardContent>
                   </Card>

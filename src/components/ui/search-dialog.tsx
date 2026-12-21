@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { Search, X, ArrowRight, Wrench, Image as ImageIcon } from 'lucide-react';
 import { services, galleryItems } from '@/lib/data';
 import { siteConfig } from '@/lib/config';
@@ -26,6 +27,7 @@ interface SearchDialogProps {
 }
 
 export function SearchDialog({ isOpen, onClose }: SearchDialogProps) {
+  const router = useRouter();
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
 
@@ -133,13 +135,13 @@ export function SearchDialog({ isOpen, onClose }: SearchDialogProps) {
       if (e.key === 'Enter' && filteredResults[selectedIndex]) {
         e.preventDefault();
         onClose();
-        window.location.href = filteredResults[selectedIndex].href;
+        router.push(filteredResults[selectedIndex].href);
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, filteredResults, selectedIndex, onClose]);
+  }, [isOpen, filteredResults, selectedIndex, onClose, router]);
 
   // Lock body scroll
   useEffect(() => {

@@ -61,7 +61,7 @@ function escapeHtml(value: string): string {
 }
 
 function sanitizeHeader(value: string): string {
-  return value.replace(/[\r\n]+/g, " ").trim();
+  return value.replace(/[\u0000-\u001f\u007f]+/g, " ").trim();
 }
 
 export function getFromHeader(alias: EmailAlias = "info"): string {
@@ -250,7 +250,7 @@ export async function sendContactEmail(payload: ContactEmailPayload): Promise<Se
   const info = await transporter.sendMail({
     from: fromAddress,
     to: toAddress,
-    replyTo: safeReplyEmail ? `"${safeName}" <${safeReplyEmail}>` : undefined,
+    replyTo: safeReplyEmail ? { name: safeName, address: safeReplyEmail } : undefined,
     subject: `[Website Enquiry] ${safeSubject} — ${safeName}`,
     text: buildAdminEmailText(payload),
     html: buildAdminEmailHtml(payload),

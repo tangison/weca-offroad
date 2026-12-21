@@ -18,10 +18,11 @@ import { siteConfig } from '@/lib/config';
  */
 
 function JsonLd({ data }: { data: unknown }) {
+  const json = JSON.stringify(data).replace(/</g, '\\u003c');
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      dangerouslySetInnerHTML={{ __html: json }}
     />
   );
 }
@@ -293,6 +294,96 @@ export function ContactPageStructuredData() {
           closes: '12:00',
         },
       ],
+    },
+  };
+
+  return <JsonLd data={structuredData} />;
+}
+
+interface CatalogSchemaProduct {
+  id: string;
+  sku: string;
+  name: string;
+  brand: string;
+  category: string;
+  image: string;
+  description: string;
+  stockStatus: 'in-stock' | 'low-stock' | 'on-order';
+  specs: readonly { label: string; value: string }[];
+}
+
+export function ProductCatalogStructuredData({
+  products,
+}: {
+  products: readonly CatalogSchemaProduct[];
+}) {
+  const availabilityMap: Record<CatalogSchemaProduct['stockStatus'], string> = {
+    'in-stock': 'https://schema.org/InStock',
+    'low-stock': 'https://schema.org/LimitedAvailability',
+    'on-order': 'https://schema.org/PreOrder',
+  };
+
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    '@id': `${siteConfig.domain}/shop#collection`,
+    name: 'Weca Offroad Centre — 4x4 & Overlanding Shop (Namibia)',
+    url: `${siteConfig.domain}/shop`,
+    description:
+      'Verified 4x4 accessories held in Swakopmund with dispatch to Walvis Bay and Windhoek. All items priced POA (Price on Request) in NAD.',
+    isPartOf: {
+      '@type': 'WebSite',
+      '@id': `${siteConfig.domain}/#website`,
+      name: siteConfig.name,
+      url: siteConfig.domain,
+    },
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: products.length,
+      itemListElement: products.map((product, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        item: {
+          '@type': 'Product',
+          '@id': `${siteConfig.domain}/shop#${product.id}`,
+          sku: product.sku,
+          mpn: product.sku,
+          name: product.name,
+          description: product.description,
+          image: `${siteConfig.domain}${product.image}`,
+          category: product.category,
+          brand: {
+            '@type': 'Brand',
+            name: product.brand,
+          },
+          additionalProperty: product.specs.map((spec) => ({
+            '@type': 'PropertyValue',
+            name: spec.label,
+            value: spec.value,
+          })),
+          offers: {
+            '@type': 'Offer',
+            url: `${siteConfig.domain}/shop?product=${encodeURIComponent(product.id)}`,
+            priceCurrency: 'NAD',
+            availability: availabilityMap[product.stockStatus],
+            itemCondition: 'https://schema.org/NewCondition',
+            areaServed: {
+              '@type': 'Country',
+              name: 'Namibia',
+            },
+            seller: {
+              '@type': 'AutoPartsStore',
+              '@id': `${siteConfig.domain}/#organization`,
+              name: siteConfig.business.name,
+            },
+            potentialAction: {
+              '@type': 'OrderAction',
+              name: 'Request POA Quote',
+              target: `${siteConfig.domain}/shop?product=${encodeURIComponent(product.id)}`,
+            },
+          },
+        },
+      })),
     },
   };
 

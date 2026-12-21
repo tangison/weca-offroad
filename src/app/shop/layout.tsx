@@ -1,13 +1,37 @@
-import { Metadata } from 'next';
+import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import { BreadcrumbStructuredData } from '@/components/ui/structured-data';
+import { BreadcrumbStructuredData, ProductCatalogStructuredData } from '@/components/ui/structured-data';
+import { FLAGSHIP_PRODUCTS } from '@/lib/shop-catalog';
+import { siteConfig } from '@/lib/config';
 
 export const metadata: Metadata = {
-  title: 'Shop 4x4 Accessories | Weca Offroad Namibia',
-  description: 'Catalog coming soon. Weca Offroad Centre in Swakopmund carries 4x4 accessories from Wildog, Dometic, Tentco, Tough Dog, EcoFlow and more. Message us on WhatsApp for a quote on rooftop tents, suspension, canopies, recovery gear and power.',
+  title: '4x4 Shop Namibia | 99 In-Stock Items (POA)',
+  description:
+    'Browse 99 verified 4x4 & overlanding SKUs in Swakopmund: EcoFlow power, drawers, bumpers, recovery & comms. Instant POA quotes via WhatsApp or email.',
   openGraph: {
-    title: 'Shop 4x4 Accessories | Weca Offroad Namibia',
-    description: 'Catalog coming soon. Message us on WhatsApp for a quote on 4x4 accessories - rooftop tents, suspension, canopies, recovery gear, power and more.',
+    title: '4x4 Shop Namibia | Weca Offroad Centre',
+    description:
+      'Outfit your rig for Namib, Kunene & Kalahari routes with 99 verified Swakopmund stock items. Written POA quotes via WhatsApp or email.',
+    url: `${siteConfig.domain}/shop`,
+    siteName: siteConfig.name,
+    locale: siteConfig.seo.locale,
+    type: 'website',
+    images: [
+      {
+        url: `${siteConfig.domain}/og-image.png`,
+        width: 1200,
+        height: 630,
+        type: 'image/png',
+        alt: 'Weca Offroad Centre — 4x4 Shop in Swakopmund, Namibia',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: '4x4 Shop Namibia | Weca Offroad Centre',
+    description:
+      '99 verified 4x4 & overlanding SKUs held in Swakopmund with instant POA quoting for Walvis Bay & Windhoek.',
+    images: [`${siteConfig.domain}/og-image.png`],
   },
   alternates: {
     canonical: '/shop',
@@ -27,6 +51,7 @@ export default function ShopLayout({
           { name: 'Shop', url: '/shop' },
         ]}
       />
+      <ProductCatalogStructuredData products={FLAGSHIP_PRODUCTS} />
       <Suspense fallback={null}>{children}</Suspense>
     </>
   );

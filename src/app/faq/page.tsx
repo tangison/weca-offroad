@@ -13,14 +13,27 @@ import { FAQPageStructuredData, BreadcrumbStructuredData } from '@/components/ui
 import { faqs } from '@/lib/data';
 import { HelpCircle } from 'lucide-react';
 
+import { siteConfig } from '@/lib/config';
+
 export const metadata: Metadata = {
-  title: 'Frequently Asked Questions | Weca Offroad Centre',
+  title: 'Frequently Asked Questions',
   description:
-    'Common questions about 4x4 fitment, suspension, rooftop tents, canopies, warranties, payment methods, and bookings at Weca Offroad Centre in Swakopmund, Namibia.',
+    'Answers on 4x4 fitment, POA quotes, 15% Namibian VAT, warranties, payment methods, and Swakopmund workshop bookings at Weca Offroad Centre.',
   openGraph: {
-    title: 'FAQ | Weca Offroad Centre',
+    title: 'Frequently Asked Questions | Weca Offroad Centre',
     description:
-      'Answers to common questions about our 4x4 fitment services in Swakopmund, Namibia.',
+      'Answers about 4x4 fitment, POA quotes, warranties, and delivery from Swakopmund, Namibia.',
+    url: `${siteConfig.domain}/faq`,
+    siteName: siteConfig.name,
+    locale: siteConfig.seo.locale,
+    type: 'website',
+    images: [{ url: `${siteConfig.domain}/og-image.png`, width: 1200, height: 630, alt: 'Weca Offroad Centre FAQ' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'FAQ | Weca Offroad Centre Namibia',
+    description: 'Answers on 4x4 fitment, POA quoting, warranties, and Swakopmund bookings.',
+    images: [`${siteConfig.domain}/og-image.png`],
   },
   alternates: {
     canonical: '/faq',

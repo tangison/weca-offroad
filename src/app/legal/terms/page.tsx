@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   },
 };
 
-const lastUpdated = '6 August 2026';
+const lastUpdated = '20 December 2026';
 
 export default function TermsPage() {
   return (
@@ -40,7 +40,7 @@ export default function TermsPage() {
             We built this website to give you accurate, current information about the brands we carry, the services we offer, and the work we have done. We aim to keep it correct, but we make no warranty that every price, specification, lead time, or brand listing is up to date at the moment you read it. Stock shifts quickly and supplier pricing changes without notice. Confirm anything that matters with us before you travel or pay.
           </p>
           <p className="text-muted-foreground leading-relaxed">
-            The site is currently private. Search engines are asked not to index it. Content and pricing are not final and may change at any time without notice.
+            All online catalog listings are displayed strictly as <strong className="text-[#F5F5F5]">Price on Request (POA)</strong> until confirmed on a written quotation. Product photography and brand marks remain the property of their respective manufacturers and are displayed under fair-use reseller attribution for identification purposes.
           </p>
         </section>
 
@@ -69,9 +69,12 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="font-heading text-2xl text-[#F5F5F5] mb-3">6. Pricing</h2>
+          <h2 className="font-heading text-2xl text-[#F5F5F5] mb-3">6. Pricing, 15% Namibian VAT &amp; Fitment Verification</h2>
+          <p className="text-muted-foreground leading-relaxed mb-3">
+            All written quotations are issued in Namibian Dollars (NAD) and clearly state <strong className="text-[#F5F5F5]">15% Namibian Value-Added Tax (VAT)</strong> where applicable. Quotes remain valid for 7 calendar days unless otherwise stated. EFT, bank transfer, and card payments are accepted; we do not offer retail credit terms.
+          </p>
           <p className="text-muted-foreground leading-relaxed">
-            All prices are quoted in Namibian Dollars (NAD) and include Namibian Value-Added Tax (VAT) where applicable. EFT, bank transfer, and card payments are accepted. We do not offer credit terms to retail customers. We are not bound by a price displayed on this website if it is incorrect; we will confirm the correct price at the time of quoting.
+            Vehicle compatibility (including Toyota Land Cruiser 79, Hilux, Fortuner, Ford Ranger, Isuzu D-Max, Jeep JK/JL/JT, and Suzuki Jimny) must be verified by exact SKU, cab configuration, and VIN or photograph prior to dispatch or fitment. See our <Link href="/legal/returns" className="text-[#E67E22] hover:underline">Returns &amp; Warranties</Link> and <Link href="/legal/shipping" className="text-[#E67E22] hover:underline">Shipping &amp; Collection</Link> policies.
           </p>
         </section>
 

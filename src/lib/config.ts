@@ -52,7 +52,7 @@ export const siteConfig = {
   
   // Contact
   contact: {
-    phone: ['+264 81 169 1942', '+264 85 269 1942'],
+    phone: ['+264 85 269 1942'],
     landline: ['+264 64 462 725', '+264 64 462 840'],
     email: 'info@wecaoffroad.com',
     whatsapp: '+264 85 269 1942',
@@ -182,17 +182,15 @@ export const siteConfig = {
     ],
   },
   
-  // Shop categories
+  // Shop categories (mirrors src/lib/shop-catalog.ts)
   categories: [
-    { id: 'all', name: 'All Products', slug: 'all' },
-    { id: 'rooftop-tents', name: 'Rooftop Tents', slug: 'rooftop-tents' },
-    { id: 'suspension', name: 'Suspension & Shocks', slug: 'suspension' },
-    { id: 'bumpers', name: 'Bumpers & Protection', slug: 'bumpers' },
-    { id: 'canopies', name: 'Canopies & Storage', slug: 'canopies' },
-    { id: 'lighting', name: 'Lighting', slug: 'lighting' },
-    { id: 'camping', name: 'Camping Equipment', slug: 'camping' },
-    { id: 'recovery', name: 'Recovery Gear', slug: 'recovery' },
-    { id: 'tyres', name: 'Tyres & Wheels', slug: 'tyres' },
+    { id: 'all', name: 'All 4x4 Gear', slug: 'all' },
+    { id: 'power-solar', name: 'Power & Solar', slug: 'power-solar' },
+    { id: 'storage-drawers', name: 'Drawers & Storage', slug: 'storage-drawers' },
+    { id: 'bumpers-protection', name: 'Bumpers & Armor', slug: 'bumpers-protection' },
+    { id: 'recovery-air', name: 'Recovery & Air', slug: 'recovery-air' },
+    { id: 'camp-expedition', name: 'Camp & Water', slug: 'camp-expedition' },
+    { id: 'vehicle-electronics', name: 'Vehicle Parts & Comms', slug: 'vehicle-electronics' },
   ],
   
   // Feature flags
@@ -200,15 +198,6 @@ export const siteConfig = {
     enableSearch: true,
     enableWhatsAppRedirect: true,
     enableProductModal: true,
-    // "Under construction" notice for the SHOP PAGE ONLY (client
-    // instruction, 2026-09-12). When true, a slim non-dismissible strip
-    // renders at the top of the header and a matching footer disclaimer
-    // renders on /shop routes (see construction-banner.tsx and
-    // shop-only.tsx) because the product catalog is the single unfinished
-    // part of the site. Every other page ships production-ready with zero
-    // construction messaging. Flip to false and rebuild to remove the
-    // notice cleanly - no markup to delete across files.
-    underConstruction: true,
   },
 } as const;
 

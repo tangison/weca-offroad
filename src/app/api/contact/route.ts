@@ -72,13 +72,31 @@ const ContactSchema = z
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX = 5;
 
+const MAX_RATE_BUCKETS = 10_000;
+
 type RateBucket = { count: number; firstAt: number };
 const rateBuckets = new Map<string, RateBucket>();
+
+function pruneRateBuckets(now: number): void {
+  for (const [key, bucket] of rateBuckets) {
+    if (now - bucket.firstAt > RATE_LIMIT_WINDOW_MS) {
+      rateBuckets.delete(key);
+    }
+  }
+  while (rateBuckets.size >= MAX_RATE_BUCKETS) {
+    const oldestKey = rateBuckets.keys().next().value;
+    if (!oldestKey) break;
+    rateBuckets.delete(oldestKey);
+  }
+}
 
 function rateLimit(ip: string): { ok: boolean; retryAfter: number } {
   const now = Date.now();
   const bucket = rateBuckets.get(ip);
   if (!bucket || now - bucket.firstAt > RATE_LIMIT_WINDOW_MS) {
+    if (rateBuckets.size >= MAX_RATE_BUCKETS) {
+      pruneRateBuckets(now);
+    }
     rateBuckets.set(ip, { count: 1, firstAt: now });
     return { ok: true, retryAfter: 0 };
   }

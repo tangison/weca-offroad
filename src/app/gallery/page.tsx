@@ -224,7 +224,7 @@ export default function GalleryPage() {
                 rel="noopener noreferrer"
               >
                 <Camera className="w-4 h-4 mr-2" />
-                Tag Us @wecaoffroad
+                Tag Us @wecaoffroadcentre
               </a>
             </Button>
           </div>
