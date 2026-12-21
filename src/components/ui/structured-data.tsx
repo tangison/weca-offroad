@@ -356,11 +356,15 @@ export function ProductCatalogStructuredData({
             '@type': 'Brand',
             name: product.brand,
           },
-          additionalProperty: product.specs.map((spec) => ({
-            '@type': 'PropertyValue',
-            name: spec.label,
-            value: spec.value,
-          })),
+          ...(products.length <= 100
+            ? {
+                additionalProperty: product.specs.map((spec) => ({
+                  '@type': 'PropertyValue',
+                  name: spec.label,
+                  value: spec.value,
+                })),
+              }
+            : {}),
           offers: {
             '@type': 'Offer',
             url: `${siteConfig.domain}/shop?product=${encodeURIComponent(product.id)}`,

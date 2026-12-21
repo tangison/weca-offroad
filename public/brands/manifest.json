@@ -3,7 +3,7 @@
     "slug": "wildog",
     "name": "Wildog",
     "status": "OK",
-    "saved_as": "wildog.png",
+    "saved_as": "wildog.webp",
     "official_source": "https://wildog.co.za",
     "note": "Reused from prior session (existing logo file)"
   },
@@ -27,7 +27,7 @@
     "slug": "tough-dog",
     "name": "Tough Dog",
     "status": "OK",
-    "saved_as": "tough-dog.png",
+    "saved_as": "tough-dog.webp",
     "official_source": "https://toughdog.com.au",
     "note": "Reused from prior session (existing logo file)"
   },
@@ -51,7 +51,7 @@
     "slug": "howling-moon",
     "name": "Howling Moon",
     "status": "OK",
-    "saved_as": "howling-moon.png",
+    "saved_as": "howling-moon.webp",
     "official_source": "https://www.howlingmoon.co.za",
     "note": "Sourced 2026-08-06; dark badge background removed via luminance threshold"
   },
@@ -75,7 +75,7 @@
     "slug": "gobi-x",
     "name": "GOBI X",
     "status": "OK",
-    "saved_as": "gobi-x.png",
+    "saved_as": "gobi-x.webp",
     "official_source": "https://www.gobi-x.co.za",
     "note": "Sourced 2026-08-06 from gobi-x.co.za wp-content WEB-LOGO.png"
   },
@@ -83,7 +83,7 @@
     "slug": "ratel",
     "name": "Ratel",
     "status": "OK",
-    "saved_as": "ratel.png",
+    "saved_as": "ratel.webp",
     "official_source": "https://bosbumper.co.za",
     "note": "Sourced 2026-08-06 from bosbumper.co.za (Ratel 4x4 Bosbumper brand)"
   },
@@ -91,7 +91,7 @@
     "slug": "moremi",
     "name": "Moremi",
     "status": "OK",
-    "saved_as": "moremi.png",
+    "saved_as": "moremi.webp",
     "official_source": "https://www.moremitrailers.co.za",
     "note": "Sourced 2026-08-06 from moremitrailers.co.za (Moremi Custom Campers & Trailers)"
   },
@@ -99,7 +99,7 @@
     "slug": "degraaf",
     "name": "DeGraaf Exhausts",
     "status": "OK",
-    "saved_as": "degraaf.png",
+    "saved_as": "degraaf.webp",
     "official_source": "https://degraaf.co.za",
     "note": "Sourced 2026-08-06 from degraaf.co.za (Degraaf Performance Exhausts)"
   },
@@ -107,7 +107,7 @@
     "slug": "fredlin",
     "name": "Fredlin Hoists",
     "status": "OK",
-    "saved_as": "fredlin.png",
+    "saved_as": "fredlin.webp",
     "official_source": "https://fredlin.co.za",
     "note": "Sourced 2026-08-06 from fredlin.co.za/pictures/LogoPNG.png"
   },
@@ -115,7 +115,7 @@
     "slug": "efs",
     "name": "EFS",
     "status": "OK",
-    "saved_as": "efs.png",
+    "saved_as": "efs.webp",
     "official_source": "https://efs4wd.com.au",
     "note": "Sourced 2026-08-06 from efs4wd.com.au (EFS 4x4 Accessories manufacturer site; efsafrica.co.za is a placeholder)"
   },
@@ -131,7 +131,7 @@
     "slug": "beesdam",
     "name": "Beesdam",
     "status": "OK",
-    "saved_as": "beesdam.png",
+    "saved_as": "beesdam.webp",
     "official_source": "https://beesdam.co.za",
     "note": "Sourced 2026-08-06 from beesdam.co.za Shopify CDN (beesdam-longhorn-logo)"
   },
@@ -139,7 +139,7 @@
     "slug": "alublack",
     "name": "AluBlack",
     "status": "OK",
-    "saved_as": "alublack.png",
+    "saved_as": "alublack.webp",
     "official_source": "https://alublack.com",
     "note": "Sourced 2026-08-06 from alublack.com (AluBlack Outdoor; Alublack-official.png)"
   },

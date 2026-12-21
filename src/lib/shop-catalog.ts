@@ -2,11 +2,13 @@
  * Curated Full Catalog for Weca Offroad Centre (/shop).
  *
  * Source of truth: verified Weca Offroad Centre Swakopmund stock list (316 items).
- * Features 99 verified in-stock 4x4, power, storage, armor, recovery, camp, and
- * vehicle electronics SKUs. Every item is priced strictly as POA (Price on Request)
- * — internal spreadsheet unit prices are never exposed.
+ * Features 306 verified 4x4, power, storage, armor, recovery, camp, hardware,
+ * and vehicle electronics SKUs covering the full 316-row stock sheet (duplicate
+ * spreadsheet batches merged). Every item is priced strictly as POA (Price on
+ * Request) — internal spreadsheet unit prices are never exposed.
  */
 import { EXTENDED_PRODUCTS } from '@/lib/shop-catalog-extended';
+import { FULL_STOCK_PRODUCTS } from '@/lib/shop-catalog-full';
 
 export type FlagshipCategoryId =
   | 'all'
@@ -865,6 +867,7 @@ export const FLAGSHIP_PRODUCTS: readonly FlagshipProduct[] = [
     officialSourceLabel: 'Airmax SA Reference',
   },
   ...EXTENDED_PRODUCTS,
+  ...FULL_STOCK_PRODUCTS,
 ] as const;
 
 export type SortOption = 'featured' | 'name-asc' | 'brand-asc' | 'availability';

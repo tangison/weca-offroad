@@ -22,9 +22,9 @@ import {
 } from '@/lib/quote-basket';
 
 describe('FLAGSHIP_PRODUCTS integrity & POA discipline', () => {
-  it('populates the shop with verified real stock-list products', () => {
-    expect(FLAGSHIP_PRODUCTS.length).toBeGreaterThanOrEqual(90);
-    expect(FLAGSHIP_PRODUCTS.length).toBeLessThanOrEqual(150);
+  it('populates the shop with all 300+ verified real stock-list products', () => {
+    expect(FLAGSHIP_PRODUCTS.length).toBeGreaterThanOrEqual(300);
+    expect(FLAGSHIP_PRODUCTS.length).toBeLessThanOrEqual(350);
   });
 
   it('has unique ids and unique SKUs', () => {
